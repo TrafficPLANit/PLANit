@@ -6,6 +6,7 @@ import org.goplanit.converter.SingleFileBasedConverterWriterSettings;
 import org.goplanit.converter.intermodal.IntermodalWriterSettings;
 import org.goplanit.logging.Logging;
 import org.goplanit.utils.geo.PlanitCrsUtils;
+import org.goplanit.utils.misc.FileUtils;
 import org.goplanit.utils.settings.SettingsCoverage;
 import org.goplanit.utils.settings.SettingsFileContentType;
 import org.goplanit.utils.settings.SettingsSchema;
@@ -155,7 +156,7 @@ public class FileBasedConverterSettingsTest {
    * @return the text of the file
    */
   private static String writtenOut(SettingsSchema schema, Object settings) {
-    return new SettingsYamlWriter(schema, settings, SettingsFileContentType.KEYS_DIFFERING_FROM_DEFAULTS, false,
+    return new SettingsYamlWriter(schema, settings, SettingsFileContentType.KEYS_DIFFERING_FROM_DEFAULTS, false, false,
         Path.of("settings.yaml")).toString();
   }
 
@@ -168,10 +169,7 @@ public class FileBasedConverterSettingsTest {
    * @throws IOException when the file cannot be written
    */
   private SettingsSource writeFile(String relativePath, String text) throws IOException {
-    Path path = tempDir.resolve(relativePath);
-    Files.createDirectories(path.getParent());
-    Files.writeString(path, text);
-    return SettingsSource.ofFile(path);
+    return SettingsSource.ofFile(FileUtils.writeStringCreatingParentDirectories(tempDir.resolve(relativePath), text));
   }
 
   /**
