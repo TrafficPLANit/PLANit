@@ -36,9 +36,6 @@ public class ProjectedBoundingAreaHelper {
   /** leniency to apply for water based checks */
   protected final double maximumDistanceWaterBasedOutsideBoundingPolygonInMeters;
 
-  /** default distance outside a bounding polygon for water based entities */
-  public static double DEFAULT_MAX_FERRY_DISTANCE_OUTSIDE_BOUNDING_AREA_M = 2_000;
-
   protected ProjectedBoundingAreaHelper(){
     preppedBoundingPolygonOriginalCrs = null;
     mathTransformSourceToProjection = null;
@@ -68,6 +65,9 @@ public class ProjectedBoundingAreaHelper {
     this.indexedBoundingPolygonDistProjected = new IndexedFacetDistance(projectedBoundingPolygon);
     this.maximumDistanceWaterBasedOutsideBoundingPolygonInMeters = maximumDistanceFerryOutsideBoundingPolygonInMeters;
   }
+
+  /** default distance outside a bounding polygon for water based entities */
+  public static final double DEFAULT_MAX_FERRY_DISTANCE_OUTSIDE_BOUNDING_AREA_M = 2_000;
 
   /**
    * Factory method
