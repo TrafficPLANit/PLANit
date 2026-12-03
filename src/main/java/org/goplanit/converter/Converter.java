@@ -1,5 +1,7 @@
 package org.goplanit.converter;
 
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.logging.Logger;
 
 import org.goplanit.utils.exceptions.PlanItException;
@@ -16,6 +18,34 @@ public abstract class Converter<T> extends ConverterBase {
 
   /** the logger */
   private static final Logger LOGGER = Logger.getLogger(Converter.class.getCanonicalName());
+
+  /**
+   * Give the writer a reference component the reader holds, such as the zoning the demands are read onto, when the
+   * writer has none
+   * <p>
+   * For example, in the write of the demands converter:
+   * </p>
+   * <pre>
+   * autoSetReferenceComponentsWhenMissing(
+   *     getReader()::getReferenceZoning, getWriter()::getReferenceZoning, getWriter()::setReferenceZoning);
+   * </pre>
+   * <p>
+   * A reader may read the zoning or network its entity refers to only while reading, so a user cannot give the writer
+   * that component before converting. The converter of each type needing reference components hands them over this
+   * way before writing, so no user has to, while a component the user gave the writer is kept.
+   * </p>
+   *
+   * @param <C> the type of the reference component
+   * @param readerComponent gives the reader's component
+   * @param writerComponent gives the writer's component, null when it has none
+   * @param setOnWriter sets the component on the writer
+   */
+  protected static <C> void autoSetReferenceComponentsWhenMissing(
+      Supplier<C> readerComponent, Supplier<C> writerComponent, Consumer<C> setOnWriter) {
+    if (writerComponent.get() == null) {
+      setOnWriter.accept(readerComponent.get());
+    }
+  }
 
   /**
    * constructor
