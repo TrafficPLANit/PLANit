@@ -1,15 +1,20 @@
 package org.goplanit.test.converter;
 
 import org.goplanit.converter.FileBasedConverterReaderSettings;
+import org.goplanit.converter.FileBasedConverterWriterSettings;
 import org.goplanit.converter.SingleFileBasedConverterWriterSettings;
+import org.goplanit.converter.intermodal.IntermodalWriterSettings;
 import org.goplanit.logging.Logging;
 import org.goplanit.utils.geo.PlanitCrsUtils;
+import org.goplanit.utils.settings.SettingsCoverage;
 import org.goplanit.utils.settings.SettingsFileContentType;
 import org.goplanit.utils.settings.SettingsSchema;
 import org.goplanit.utils.settings.SettingsSource;
 import org.goplanit.utils.settings.SettingsYamlLoader;
 import org.goplanit.utils.settings.SettingsYamlWriter;
+import org.goplanit.utils.settings.annotations.NestedSettingsKey;
 import org.goplanit.utils.settings.annotations.SettingsHeader;
+import org.goplanit.utils.settings.annotations.SettingsKeyLevel;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -21,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -57,6 +63,52 @@ public class FileBasedConverterSettingsTest {
     /** Constructor, with the defaults of the bases */
     public TestWriterSettings() {
       super();
+    }
+  }
+
+  /** Settings of an intermodal writer holding the settings of two writers, each made from a file a key names */
+  public static final class TestIntermodalWriterSettings extends IntermodalWriterSettings {
+
+    /** the settings of the first writer held */
+    private final TestWriterSettings firstSettings = new TestWriterSettings();
+
+    /** the settings of the second writer held */
+    private final TestWriterSettings secondSettings = new TestWriterSettings();
+
+    /** {@inheritDoc} */
+    @Override
+    protected Stream<? extends FileBasedConverterWriterSettings> streamNestedSettings() {
+      return Stream.of(firstSettings, secondSettings);
+    }
+
+    /**
+     * The settings of the first writer held
+     *
+     * @return the settings
+     */
+    @NestedSettingsKey(key = "first", level = SettingsKeyLevel.STANDARD,
+        description = "The settings of the first writer: a settings file relative to this file, "
+            + "its keys, or a list of both")
+    public TestWriterSettings getFirstSettings() {
+      return firstSettings;
+    }
+
+    /**
+     * The settings of the second writer held
+     *
+     * @return the settings
+     */
+    @NestedSettingsKey(key = "second", level = SettingsKeyLevel.STANDARD,
+        description = "The settings of the second writer: a settings file relative to this file, "
+            + "its keys, or a list of both")
+    public TestWriterSettings getSecondSettings() {
+      return secondSettings;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public SettingsSchema getSettingsSchema() {
+      return WRITER_SCHEMA;
     }
   }
 
@@ -234,5 +286,59 @@ public class FileBasedConverterSettingsTest {
     assertEquals(settings.getDestinationCoordinateReferenceSystem(),
         readBack.getDestinationCoordinateReferenceSystem());
     assertEquals(settings.getFileName(), readBack.getFileName());
+  }
+
+  /** The output folder, country and destination CRS given to intermodal writer settings reach every writer held */
+  @Test
+  public void intermodalWriterSettingsGiveEveryNestedSettingsTheSameKeys() {
+    var settings = new TestIntermodalWriterSettings();
+    var outputDirectory = tempDir.resolve("out").toString();
+    var crs = PlanitCrsUtils.createCoordinateReferenceSystem(SYDNEY_CRS_CODE);
+
+    settings.setOutputDirectory(outputDirectory);
+    settings.setCountry("Australia");
+    settings.setDestinationCoordinateReferenceSystem(crs);
+
+    for (var nestedSettings : List.of(settings.getFirstSettings(), settings.getSecondSettings())) {
+      assertEquals(outputDirectory, nestedSettings.getOutputDirectory());
+      assertEquals("Australia", nestedSettings.getCountry());
+      assertEquals(crs, nestedSettings.getDestinationCoordinateReferenceSystem());
+    }
+  }
+
+  /** Missing output folders are filled in, while a writer whose settings have a folder keeps it */
+  @Test
+  public void missingOutputDirectoriesPopulatedOnly() {
+    var settings = new TestIntermodalWriterSettings();
+    var givenDirectory = tempDir.resolve("given").toString();
+    var defaultDirectory = tempDir.resolve("default").toString();
+    settings.getFirstSettings().setOutputDirectory(givenDirectory);
+
+    settings.populateMissingOutputDirectories(defaultDirectory);
+
+    assertEquals(givenDirectory, settings.getFirstSettings().getOutputDirectory());
+    assertEquals(defaultDirectory, settings.getSecondSettings().getOutputDirectory());
+  }
+
+  /** A reset of intermodal writer settings resets the settings of every writer held */
+  @Test
+  public void intermodalWriterSettingsResetEveryNestedSettings() {
+    var settings = new TestIntermodalWriterSettings();
+    settings.setOutputDirectory(tempDir.toString());
+    settings.setCountry("Australia");
+
+    settings.reset();
+
+    for (var nestedSettings : List.of(settings.getFirstSettings(), settings.getSecondSettings())) {
+      assertNull(nestedSettings.getOutputDirectory());
+      assertEquals(FileBasedConverterWriterSettings.DEFAULT_COUNTRY, nestedSettings.getCountry());
+    }
+  }
+
+  /** Every method changing intermodal writer settings carries exactly one marker, the methods of the base included */
+  @Test
+  public void everyMethodChangingIntermodalWriterSettingsHasExactlyOneMarker() {
+    assertEquals(List.of(),
+        SettingsCoverage.of(TestIntermodalWriterSettings.class).findUnmarkedMethodsChangingSettings());
   }
 }

@@ -81,6 +81,20 @@ public class FileBasedConverterWriterSettings implements ConverterWriterSettings
   /** default destination country to use if none is set */
   public static final String DEFAULT_COUNTRY = CountryNames.GLOBAL;
 
+  /**
+   * description of the key {@code outputDirectory}, the same for every file based writer, so a writer declaring the key
+   * again on the class giving its header, to put it at the top level of its files, describes it alike
+   */
+  public static final String OUTPUT_DIRECTORY_DESCRIPTION = "The folder to write to, relative to this settings file";
+
+  /** description of the key {@code country}, the same for every file based writer */
+  public static final String COUNTRY_DESCRIPTION = "The country written for, by its full English name, such as " +
+      "Australia, whose projected coordinate reference system is written in when destinationCrs is not given";
+
+  /** description of the key {@code destinationCrs}, the same for every file based writer */
+  public static final String DESTINATION_CRS_DESCRIPTION = "The coordinate reference system to write in, by its " +
+      "code, such as EPSG:28356; when not given, that of the country, else that of the data read";
+
   /** The outputPathDirectory used
    *
    * @return directory used
@@ -104,8 +118,7 @@ public class FileBasedConverterWriterSettings implements ConverterWriterSettings
    *
    * @param outputDirectory to use
    */
-  @SettingsWrite(key = "outputDirectory", level = SettingsKeyLevel.STANDARD,
-      description = "The folder to write to, relative to this settings file")
+  @SettingsWrite(key = "outputDirectory", level = SettingsKeyLevel.STANDARD, description = OUTPUT_DIRECTORY_DESCRIPTION)
   public void setOutputDirectory(Path outputDirectory) {
     setOutputDirectory(outputDirectory == null ? null : outputDirectory.toString());
   }
@@ -123,9 +136,7 @@ public class FileBasedConverterWriterSettings implements ConverterWriterSettings
    *
    * @param countryName to use
    */
-  @SettingsWrite(key = "country", level = SettingsKeyLevel.STANDARD,
-      description = "The country written for, by its full English name, such as Australia, whose projected " +
-          "coordinate reference system is written in when destinationCrs is not given")
+  @SettingsWrite(key = "country", level = SettingsKeyLevel.STANDARD, description = COUNTRY_DESCRIPTION)
   public void setCountry(String countryName) {
     this.countryName = countryName;
   }
@@ -157,9 +168,7 @@ public class FileBasedConverterWriterSettings implements ConverterWriterSettings
    * 
    * @param destinationCoordinateReferenceSystem to use
    */
-  @SettingsWrite(key = "destinationCrs", level = SettingsKeyLevel.STANDARD,
-      description = "The coordinate reference system to write in, by its code, such as EPSG:28356; when not given, " +
-          "that of the country, else that of the data read")
+  @SettingsWrite(key = "destinationCrs", level = SettingsKeyLevel.STANDARD, description = DESTINATION_CRS_DESCRIPTION)
   public void setDestinationCoordinateReferenceSystem(CoordinateReferenceSystem destinationCoordinateReferenceSystem) {
     this.destinationCoordinateReferenceSystem = destinationCoordinateReferenceSystem;
   }
