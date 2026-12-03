@@ -127,7 +127,7 @@ public class GreenRatioAndSaturationFlowFactorSettingsTest {
             + "    minimumGreenTimeSeconds: 7.0\n"
             + "    rampMeterGreenRatio: 0.6\n"
             + "    sameAxisApproachToleranceDegrees: 20.0\n",
-        new SettingsYamlWriter(schema, holder, SettingsFileContentType.KEYS_DIFFERING_FROM_DEFAULTS, false,
+        new SettingsYamlWriter(schema, holder, SettingsFileContentType.KEYS_DIFFERING_FROM_DEFAULTS, false, false,
             Path.of("settings.yaml")).toString());
   }
 
