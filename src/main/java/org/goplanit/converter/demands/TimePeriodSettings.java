@@ -5,6 +5,7 @@ import java.util.logging.Logger;
 import org.goplanit.utils.exceptions.ExceptionUtils;
 import org.goplanit.utils.exceptions.PlanItRunTimeException;
 import org.goplanit.utils.misc.LoggingUtils;
+import org.goplanit.utils.settings.annotations.NoSettingsKey;
 import org.goplanit.utils.settings.annotations.SettingsKeyLevel;
 import org.goplanit.utils.settings.annotations.SettingsRead;
 import org.goplanit.utils.settings.annotations.SettingsWrite;
@@ -124,6 +125,7 @@ public final class TimePeriodSettings {
   /**
    * Put the start and length back to the defaults the settings were made with
    */
+  @NoSettingsKey(reason = "puts every setting back to its default")
   public void reset() {
     this.startTimeSinceMidnight = defaultStartTimeSinceMidnight;
     this.duration = defaultDuration;
@@ -134,6 +136,7 @@ public final class TimePeriodSettings {
    *
    * @param level indentation level to apply
    */
+  @NoSettingsKey(reason = "logs the settings")
   public void logSettings(int level) {
     LOGGER.info(LoggingUtils.settingsValue("Start time of period", getStartTimeSinceMidnight(), level));
     LOGGER.info(LoggingUtils.settingsValue("Duration of time period", getDuration(), level));
