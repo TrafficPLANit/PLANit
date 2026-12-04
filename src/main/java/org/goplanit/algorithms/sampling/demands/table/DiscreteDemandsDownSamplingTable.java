@@ -933,8 +933,10 @@ public class DiscreteDemandsDownSamplingTable {
    *
    * @param settings of the down-sampling, copied
    * @param zoning whose OD zones the demand's zones are
-   * @param distances complete distance skim of each mode, in any distance unit, each trip's distance coming from its
-   *                  mode's, used only while counting
+   * @param distances distance skim of each mode, in any distance unit, each trip's distance coming from its mode's,
+   *                  used only while counting; a mode without one leaves its trips' distances unknown, counted in the
+   *                  band of unknown distance and adding no kilometres, so an empty map suits a draw that balances no
+   *                  distance
    * @param demands to count, with its households, persons, tours and trips, and its persons without a household
    * @throws IllegalArgumentException when a zone of the demand is not of the zoning, a sampling unit's zone has no
    *                                  place, or a person is not of the demand

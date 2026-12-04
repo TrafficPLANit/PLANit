@@ -52,7 +52,9 @@ public interface DiscreteDemandsDownSamplingAlgorithm {
    *
    * @param demands to down-sample, changed in place
    * @param zoning whose OD zones the demand's zones are
-   * @param distances complete distance skim in km of each mode, each trip's distance coming from its mode's
+   * @param distances distance skim of each mode, each trip's distance coming from its mode's; a mode without one leaves
+   *                  its trips' distances unknown, so an empty map suits a draw that balances no distance, such as
+   *                  households at random, the statistics then counting every trip's distance as unknown
    * @param recreateManagedIds when true, the households, persons, tours and trips left are numbered from 0 again in the
    *                           order they had, so their ids are contiguous; their XML ids stay as they were either way
    * @return the statistics of the sample, also logged, and written to the settings' statistics file when there is one
@@ -67,7 +69,8 @@ public interface DiscreteDemandsDownSamplingAlgorithm {
    *
    * @param demands to count, not changed
    * @param zoning whose OD zones the demand's zones are
-   * @param distances complete distance skim in km of each mode, each trip's distance coming from its mode's
+   * @param distances distance skim of each mode, each trip's distance coming from its mode's; a mode without one leaves
+   *                  its trips' distances unknown, so an empty map suits a draw that balances no distance
    * @return the down-sampling table
    * @throws IllegalArgumentException when the demand is refused, see
    *                                  {@link DiscreteDemandsDownSamplingTable#DiscreteDemandsDownSamplingTable}
