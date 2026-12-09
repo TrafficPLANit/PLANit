@@ -516,8 +516,7 @@ public class RoutedServicesLayerModifierImpl extends EventProducerImpl implement
 
       var scheduleBasedTrips = routedService.getTripInfo().getScheduleBasedTrips();
       /* group all schedules based on having identical relative leg timings */
-      var groupedByRelativeSchedule = scheduleBasedTrips.groupBy(
-          rts -> rts.getRelativeLegTimingsAsStream().collect(Collectors.toList()));
+      var groupedByRelativeSchedule = scheduleBasedTrips.groupByRelativeLegTimings();
       for(var schedulesToConsolidate : groupedByRelativeSchedule.values()){
         if(schedulesToConsolidate.size()<=1){
           continue;

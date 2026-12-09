@@ -9,7 +9,9 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.logging.Logger;
 
@@ -18,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * Tests the index of entities grouped by a key, {@code ManagedIdEntities#createGroupByIndex}, on the persons of a
- * demand grouped by their household
+ * demand grouped by their household, and the order of its groups
  *
  * @author markr
  */
@@ -51,6 +53,29 @@ class PersonsGroupedByHouseholdTest {
     assertEquals(Set.of(onlyOfSecond), new HashSet<>(index.get(secondHousehold)), "persons of the second household");
     assertFalse(index.values().stream().anyMatch(group -> group.contains(withoutHousehold)),
         "person without a household in the index");
+  }
+
+  /**
+   * The households come in the order of their first person, not of their ids: persons of the third, first and second
+   * household, in that order, give the third, first and second household
+   */
+  @Test
+  void testGroupsInOrderOfFirstPerson() {
+    IdGenerator.reset(IdGroupingToken.collectGlobalToken());
+    var discreteDemands = new DiscreteDemands(IdGroupingToken.collectGlobalToken());
+    var households = discreteDemands.getHouseholds().getFactory();
+    var first = households.registerNew();
+    var second = households.registerNew();
+    var third = households.registerNew();
+    var persons = discreteDemands.getPersons().getFactory();
+    persons.registerNew(third);
+    persons.registerNew(first);
+    persons.registerNew(second);
+    persons.registerNew(third);
+
+    var index = discreteDemands.getPersons().createGroupByIndex(Person::getHousehold);
+
+    assertEquals(List.of(third, first, second), new ArrayList<>(index.keySet()), "households in order");
   }
 
   /**
