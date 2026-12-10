@@ -412,4 +412,28 @@ public class LinkSegmentUtilsTest extends LayerTestBase {
     assertEquals(180, nearest(segment(ends[1], ends[0]), 0, 0), 1e-9);
     assertEquals(0, nearest(segment(ends[0], ends[1]), 0, 0), 1e-9);
   }
+
+  /**
+   * The direction is taken at the part of the link nearest the location: beside the straight end, at (2,5), the
+   * segment into the centre heads south, so with 90 degrees it is more than that from north and from north-east, but
+   * not from east, exactly 90 degrees from it, nor from north and east together; with 135 degrees it is more than that
+   * from north, but not from north-east
+   */
+  @Test
+  public void azimuthNearestToMoreThanDegreesFromAllEveryDirection() {
+    var ends = curvedLinkIntoCentre(false);
+    var intoCentre = segment(ends[1], ends[0]);
+    var nearStraightEnd = new Coordinate(2, 5);
+
+    assertTrue(LinkSegmentUtils.isAzimuthNearestToMoreThanDegreesFromAll(
+        intoCentre, nearStraightEnd, List.of(0.0, 45.0), 90, CARTESIAN));
+    assertFalse(LinkSegmentUtils.isAzimuthNearestToMoreThanDegreesFromAll(
+        intoCentre, nearStraightEnd, List.of(90.0), 90, CARTESIAN));
+    assertFalse(LinkSegmentUtils.isAzimuthNearestToMoreThanDegreesFromAll(
+        intoCentre, nearStraightEnd, List.of(0.0, 90.0), 90, CARTESIAN));
+    assertTrue(LinkSegmentUtils.isAzimuthNearestToMoreThanDegreesFromAll(
+        intoCentre, nearStraightEnd, List.of(0.0), 135, CARTESIAN));
+    assertFalse(LinkSegmentUtils.isAzimuthNearestToMoreThanDegreesFromAll(
+        intoCentre, nearStraightEnd, List.of(45.0), 135, CARTESIAN));
+  }
 }

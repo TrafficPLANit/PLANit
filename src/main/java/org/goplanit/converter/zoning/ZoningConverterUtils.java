@@ -54,6 +54,11 @@ public class ZoningConverterUtils {
    * than breaking it right next to it, see {@link #findVehicleStopConnectoidLocationForWaitingAreaOnLinkSegment} */
   public static final double DEFAULT_MAX_SHAPE_POINT_TO_IDEAL_STOP_POINT_METERS = 5;
 
+  /** threshold on the angle between two directions of travel: more than this many degrees apart they are taken to run
+   * opposite, within it the same way, see {@link #findDirectionsIfConnectedOneWayOnly} and
+   * {@link #findVehicleStopConnectoidLinkOppositeTo} */
+  public static final double OPPOSITE_DIRECTION_THRESHOLD_DEGREES = 90;
+
   /** Verify if based on passed in parameters either of the two overrides is active
    *
    * @param waitingAreaSourceId these link segments pertain to
@@ -673,15 +678,16 @@ public class ZoningConverterUtils {
 
   /**
    * The directions a vehicle stop is connected in when it is connected in one direction only: every access link
-   * segment allowing the mode is on a link one-way for the mode, and they all arrive at their connectoids within 90
-   * degrees of each other. Each direction is that of its segment where it arrives at its connectoid's node
+   * segment allowing the mode is on a link one-way for the mode, and they all arrive at their connectoids within
+   * {@link #OPPOSITE_DIRECTION_THRESHOLD_DEGREES} of each other. Each direction is that of its segment where it
+   * arrives at its connectoid's node
    *
    * @param connectedAccessLinkSegments the access link segments of the stop's connectoids, each arriving at its
    *                                    connectoid's node
    * @param accessMode the mode to consider
    * @param geoUtils to measure directions with
    * @return the directions in degrees, null when no segment allows the mode, a segment is on a link two-way for the
-   * mode, or two of them differ by more than 90 degrees, i.e., the stop is connected both ways
+   * mode, or two of them run opposite, i.e., the stop is connected both ways
    */
   public static List<Double> findDirectionsIfConnectedOneWayOnly(
       Collection<? extends MacroscopicLinkSegment> connectedAccessLinkSegments,
@@ -699,7 +705,7 @@ public class ZoningConverterUtils {
             segment, segment.getDownstreamVertex().getPosition().getCoordinate(), geoUtils))
         .collect(Collectors.toList());
     if(directions.stream().anyMatch(direction -> directions.stream().anyMatch(
-        other -> PlanitJtsUtils.minDiffAngleInDegrees(direction, other) > 90))) {
+        other -> PlanitJtsUtils.minDiffAngleInDegrees(direction, other) > OPPOSITE_DIRECTION_THRESHOLD_DEGREES))) {
       return null;
     }
     return directions;
@@ -728,20 +734,19 @@ public class ZoningConverterUtils {
 
   /**
    * Choose the link for a vehicle stop connectoid opposite to the given directions: among the candidates on links
-   * one-way for the mode, those running more than 90 degrees from every given direction at their connectoid location.
+   * one-way for the mode, those running opposite, more than {@link #OPPOSITE_DIRECTION_THRESHOLD_DEGREES} from every
+   * given direction at their connectoid location.
    * It is found by the same rule that places a stop, see
    * {@link #findMostAppropriateVehicleStopConnectoidLinkByDistanceToConnectoidLocation}, and taken when its connectoid
    * location lies within the given distance of the waiting area's centre
    * <p>
-   * Why: a train or metro platform often gets one connectoid only, at the stop position mapped on its own track, or on
-   * the one track the rule placed it on. Where rail runs one way on each track, the trains of the other direction then
-   * have to go round to reach the platform, and so does every leg after it that leaves from the same stop. For
-   * example, Wolli Creek's platform 2 in Sydney has its stop position on the Down Airport track only, while the trains
-   * to the city, stopping at it as GTFS platform 1, run on the Up track 4 m beyond. Given the directions the platform
-   * is connected in, see {@link #findDirectionsIfConnectedOneWayOnly}, this finds it a connectoid on the Up track too,
-   * to support both directions. Both converters call it, so a platform gets the same connection from either. It does
-   * not judge which platform a stop should be matched to, and track farther away than the given distance is left as it
-   * is.
+   * Why: a platform often gets one connectoid only, at the stop position mapped on its own track, or on the one track
+   * the rule placed it on. Where each track runs one way, the vehicles of the other direction then have to go round to
+   * reach the platform, and so does every leg after it that leaves from the same stop. For example, a platform between
+   * two one-way tracks with its stop position on one of them, given the directions it is connected in, see
+   * {@link #findDirectionsIfConnectedOneWayOnly}, gets a connectoid on the other track too, to support both
+   * directions. It does not judge which platform a stop should be matched to, and track farther away than the given
+   * distance is left as it is.
    * </p>
    *
    * @param directions the directions, in degrees, the candidates should run opposite to
@@ -776,10 +781,8 @@ public class ZoningConverterUtils {
       if(location == null) {
         continue;
       }
-      double direction = LinkSegmentUtils.getAzimuthNearestToInDegrees(
-          candidate, location.getLocation().getCoordinate(), geoUtils);
-      if(directions.stream().allMatch(
-          given -> PlanitJtsUtils.minDiffAngleInDegrees(direction, given) > 90)) {
+      if(LinkSegmentUtils.isAzimuthNearestToMoreThanDegreesFromAll(candidate, location.getLocation().getCoordinate(),
+          directions, OPPOSITE_DIRECTION_THRESHOLD_DEGREES, geoUtils)) {
         locationBySegment.put(candidate, location);
       }
     }
