@@ -23,6 +23,7 @@ import org.goplanit.utils.mode.Mode;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLink;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegment;
 import org.goplanit.utils.network.layer.physical.LinkSegment;
+import org.goplanit.utils.network.layer.physical.LinkSegmentUtils;
 import org.goplanit.utils.network.layer.physical.Node;
 import org.goplanit.utils.zoning.*;
 import org.goplanit.utils.zoning.connectoid.TransferConnectoid;
@@ -671,6 +672,135 @@ public class ZoningConverterUtils {
   }
 
   /**
+   * The directions a vehicle stop is connected in when it is connected in one direction only: every access link
+   * segment allowing the mode is on a link one-way for the mode, and they all arrive at their connectoids within 90
+   * degrees of each other. Each direction is that of its segment where it arrives at its connectoid's node
+   *
+   * @param connectedAccessLinkSegments the access link segments of the stop's connectoids, each arriving at its
+   *                                    connectoid's node
+   * @param accessMode the mode to consider
+   * @param geoUtils to measure directions with
+   * @return the directions in degrees, null when no segment allows the mode, a segment is on a link two-way for the
+   * mode, or two of them differ by more than 90 degrees, i.e., the stop is connected both ways
+   */
+  public static List<Double> findDirectionsIfConnectedOneWayOnly(
+      Collection<? extends MacroscopicLinkSegment> connectedAccessLinkSegments,
+      Mode accessMode,
+      PlanitJtsCrsUtils geoUtils) {
+    List<? extends MacroscopicLinkSegment> connected = connectedAccessLinkSegments.stream()
+        .filter(segment -> segment.isModeAllowed(accessMode))
+        .collect(Collectors.toList());
+    if(connected.isEmpty() || connected.stream().anyMatch(
+        segment -> segment.getParent().getLinkSegmentIfLinkIsOneWayForMode(accessMode) == null)) {
+      return null;
+    }
+    List<Double> directions = connected.stream()
+        .map(segment -> LinkSegmentUtils.getAzimuthNearestToInDegrees(
+            segment, segment.getDownstreamVertex().getPosition().getCoordinate(), geoUtils))
+        .collect(Collectors.toList());
+    if(directions.stream().anyMatch(direction -> directions.stream().anyMatch(
+        other -> PlanitJtsUtils.minDiffAngleInDegrees(direction, other) > 90))) {
+      return null;
+    }
+    return directions;
+  }
+
+  /**
+   * The distance from a waiting area's centre to the nearest node its access link segments arrive at, i.e., to its
+   * nearest connectoid
+   *
+   * @param waitingAreaGeometry the waiting area's geometry
+   * @param accessLinkSegments the access link segments of its connectoids, each arriving at its connectoid's node, not
+   *                           empty
+   * @param geoUtils to measure distances with
+   * @return the distance in metres
+   */
+  public static double findMetersFromWaitingAreaCentreToNearestAccessNode(
+      Geometry waitingAreaGeometry,
+      Collection<? extends MacroscopicLinkSegment> accessLinkSegments,
+      PlanitJtsCrsUtils geoUtils) {
+    var centre = PlanitJtsUtils.extractCentre(waitingAreaGeometry);
+    return accessLinkSegments.stream()
+        .mapToDouble(segment -> geoUtils.getClosestDistanceInMeters(
+            segment.getDownstreamVertex().getPosition().getCoordinate(), centre))
+        .min().getAsDouble();
+  }
+
+  /**
+   * Choose the link for a vehicle stop connectoid opposite to the given directions: among the candidates on links
+   * one-way for the mode, those running more than 90 degrees from every given direction at their connectoid location.
+   * It is found by the same rule that places a stop, see
+   * {@link #findMostAppropriateVehicleStopConnectoidLinkByDistanceToConnectoidLocation}, and taken when its connectoid
+   * location lies within the given distance of the waiting area's centre
+   * <p>
+   * Why: a train or metro platform often gets one connectoid only, at the stop position mapped on its own track, or on
+   * the one track the rule placed it on. Where rail runs one way on each track, the trains of the other direction then
+   * have to go round to reach the platform, and so does every leg after it that leaves from the same stop. For
+   * example, Wolli Creek's platform 2 in Sydney has its stop position on the Down Airport track only, while the trains
+   * to the city, stopping at it as GTFS platform 1, run on the Up track 4 m beyond. Given the directions the platform
+   * is connected in, see {@link #findDirectionsIfConnectedOneWayOnly}, this finds it a connectoid on the Up track too,
+   * to support both directions. Both converters call it, so a platform gets the same connection from either. It does
+   * not judge which platform a stop should be matched to, and track farther away than the given distance is left as it
+   * is.
+   * </p>
+   *
+   * @param directions the directions, in degrees, the candidates should run opposite to
+   * @param candidateAccessLinkSegments the candidates to choose from, as given to the rule that places a stop
+   * @param accessMode the mode to connect
+   * @param connectoidLocationOnSegment the connectoid location on an access link segment for an access mode, null when
+   *                                    it has none
+   * @param closestStopBufferMeters beyond the nearest stop, within which links count as equally close
+   * @param maxMetersFromWaitingAreaCentre farthest the chosen link's connectoid location may be from the waiting area's
+   *                                       centre, e.g., the distance to its own nearest connectoid plus the buffer, see
+   *                                       {@link #findMetersFromWaitingAreaCentreToNearestAccessNode}
+   * @param geoUtils to measure directions with
+   * @return the chosen link with its access link segments in id order, null when no candidate qualifies
+   */
+  public static Pair<MacroscopicLink, SortedSet<MacroscopicLinkSegment>> findVehicleStopConnectoidLinkOppositeTo(
+      List<Double> directions,
+      Collection<MacroscopicLinkSegment> candidateAccessLinkSegments,
+      Mode accessMode,
+      BiFunction<MacroscopicLinkSegment, Mode, VehicleStopConnectoidLocationOnLinkSegment> connectoidLocationOnSegment,
+      double closestStopBufferMeters,
+      double maxMetersFromWaitingAreaCentre,
+      PlanitJtsCrsUtils geoUtils) {
+
+    /* the candidates running opposite, each with its connectoid location */
+    var locationBySegment = new HashMap<MacroscopicLinkSegment, VehicleStopConnectoidLocationOnLinkSegment>();
+    for(var candidate : candidateAccessLinkSegments) {
+      if(!candidate.isModeAllowed(accessMode) ||
+          candidate.getParent().getLinkSegmentIfLinkIsOneWayForMode(accessMode) != candidate) {
+        continue;
+      }
+      var location = connectoidLocationOnSegment.apply(candidate, accessMode);
+      if(location == null) {
+        continue;
+      }
+      double direction = LinkSegmentUtils.getAzimuthNearestToInDegrees(
+          candidate, location.getLocation().getCoordinate(), geoUtils);
+      if(directions.stream().allMatch(
+          given -> PlanitJtsUtils.minDiffAngleInDegrees(direction, given) > 90)) {
+        locationBySegment.put(candidate, location);
+      }
+    }
+    if(locationBySegment.isEmpty()) {
+      return null;
+    }
+
+    /* the rule that places a stop, taken within the given distance */
+    var chosen = findMostAppropriateVehicleStopConnectoidLinkByDistanceToConnectoidLocation(
+        locationBySegment.keySet(), List.of(accessMode), (segment, mode) -> locationBySegment.get(segment),
+        closestStopBufferMeters);
+    if(chosen == null) {
+      return null;
+    }
+    double chosenMeters = chosen.second().stream()
+        .mapToDouble(segment -> locationBySegment.get(segment).getMetersFromWaitingAreaCentreToNearestPlace())
+        .min().getAsDouble();
+    return chosenMeters <= maxMetersFromWaitingAreaCentre ? chosen : null;
+  }
+
+  /**
    * Choose a stop's location on its access link, from the locations its access link segments give: the nearest
    * location at an end node of its segment, its end or its start, so the link is not broken, otherwise the nearest
    * location. When equally near, the segment with the lowest id wins, so the choice does not depend on the order of
@@ -1026,8 +1156,9 @@ public class ZoningConverterUtils {
       return VehicleStopConnectoidLocationOnLinkSegment.of(
           findConnectoidLocationForWaitingAreaOnLinkSegment(
             waitingAreaSourceId, waitingAreaGeometry, accessLinkSegment, accessLinkSourceId, accessMode,
-            maxAllowedDistanceMeters, getOverwrittenWaitingAreaSourceIdForNode, getOverwrittenWaitingAreaSourceIdForPoint,
-            getOverwrittenAccessLinkSourceIdForWaitingAreaSourceId, countryName, geoUtils),
+            maxAllowedDistanceMeters, getOverwrittenWaitingAreaSourceIdForNode,
+            getOverwrittenWaitingAreaSourceIdForPoint, getOverwrittenAccessLinkSourceIdForWaitingAreaSourceId,
+            countryName, geoUtils),
           centre,
           false,
           geoUtils);
@@ -1098,8 +1229,8 @@ public class ZoningConverterUtils {
       }
       if(nearestIndex > 0 && nearestMeters <= maxShapePointToIdealStopPointMeters &&
           !linkCoordinates[nearestIndex].equals2D(idealStopPoint)) {
-        var shapePointLocation = locationAtLineSegmentEndOnWaitingAreaSideOfRoad(waitingAreaSourceId, waitingAreaGeometry,
-            accessLinkSegment, accessMode,
+        var shapePointLocation = locationAtLineSegmentEndOnWaitingAreaSideOfRoad(
+            waitingAreaSourceId, waitingAreaGeometry, accessLinkSegment, accessMode,
             new LineSegment(linkCoordinates[nearestIndex-1], linkCoordinates[nearestIndex]), false,
             getOverwrittenWaitingAreaSourceIdForPoint, countryName, geoUtils);
         if(shapePointLocation != null) {
@@ -1145,7 +1276,8 @@ public class ZoningConverterUtils {
    * @param connectoidExternalId external id (allowed to be null)
    * @param zoning to register on
    * @param accessZone to relate connectoids to
-   * @param downstreamAccessNode when true access node is chosen as the downstream node, when false, upstream node is chosen
+   * @param downstreamAccessNode when true access node is chosen as the downstream node, when false, upstream node is
+   *                             chosen
    * @param accessLinkSegment to create connectoid for
    * @param allowedModes used for the connectoid
    * @param type         the type of the zone connectoid combination reflecting how it is envisaged to be used
@@ -1357,9 +1489,9 @@ public class ZoningConverterUtils {
   }
 
   /**
-   * For given connectoids, check if any of the connected segments to the connectoid vertex support the provided modes for
-   * access and egress. If so, expand the connectoid by adding a new undirected access entry for the compatible modes,
-   * or expand existing undirected entry with the eligible modes currently not listed
+   * For given connectoids, check if any of the connected segments to the connectoid vertex support the provided modes
+   * for access and egress. If so, expand the connectoid by adding a new undirected access entry for the compatible
+   * modes, or expand existing undirected entry with the eligible modes currently not listed
    *
    * @param transferZone transferZone
    * @param directedConnectoids to check if ok to add any of the provided modes to
