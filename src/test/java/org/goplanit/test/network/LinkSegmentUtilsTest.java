@@ -41,6 +41,11 @@ public class LinkSegmentUtilsTest extends LayerTestBase {
     return LinkSegmentUtils.getAzimuthArrivingAtDownstreamNodeInDegrees(segment, reachMeters, CARTESIAN);
   }
 
+  /** direction of travel along the segment at the point of its link nearest the location (x,y) */
+  private static double nearest(MacroscopicLinkSegment segment, double x, double y) {
+    return LinkSegmentUtils.getAzimuthNearestToInDegrees(segment, new Coordinate(x, y), CARTESIAN);
+  }
+
   /**
    * The segment to follow next in a direction: the only adjacent one, see {@link LinkSegmentUtils#findOnlyAdjacent}
    *
@@ -375,5 +380,36 @@ public class LinkSegmentUtilsTest extends LayerTestBase {
         1e-9);
     assertEquals(CARTESIAN.getAzimuthInDegrees(new Coordinate(30, 20), new Coordinate(60, 60), true),
         arriving(segment(ends[0], ends[1]), 25), 1e-9);
+  }
+
+  // DIRECTION NEAREST A LOCATION
+
+  /**
+   * The direction is that of the part of the link nearest the location, whichever way its geometry is drawn: beside
+   * the straight end, at (2,5), the segment into the centre heads south; beside the first part, at (50,40), it heads
+   * from (60,60) towards (30,20); the segment out of the centre heads the opposite way
+   */
+  @Test
+  public void directionNearestALocationIsThatOfThePartOfTheLinkNearestIt() {
+    double alongFirstPart = CARTESIAN.getAzimuthInDegrees(new Coordinate(60, 60), new Coordinate(30, 20), true);
+    for (boolean fromCentre : new boolean[] {false, true}) {
+      var ends = curvedLinkIntoCentre(fromCentre);
+      var intoCentre = segment(ends[1], ends[0]);
+      var outOfCentre = segment(ends[0], ends[1]);
+
+      assertEquals(180, nearest(intoCentre, 2, 5), 1e-9);
+      assertEquals(alongFirstPart, nearest(intoCentre, 50, 40), 1e-9);
+      assertEquals(0, nearest(outOfCentre, 2, 5), 1e-9);
+      assertEquals((alongFirstPart + 180) % 360, nearest(outOfCentre, 50, 40), 1e-9);
+    }
+  }
+
+  /** At an end node the direction is that of the part of the link ending there: south into the centre at (0,0) */
+  @Test
+  public void directionNearestAnEndNodeIsThatOfThePartEndingThere() {
+    var ends = curvedLinkIntoCentre(false);
+
+    assertEquals(180, nearest(segment(ends[1], ends[0]), 0, 0), 1e-9);
+    assertEquals(0, nearest(segment(ends[0], ends[1]), 0, 0), 1e-9);
   }
 }

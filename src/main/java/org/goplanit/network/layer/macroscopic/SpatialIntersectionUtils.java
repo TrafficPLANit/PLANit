@@ -17,7 +17,7 @@ import org.goplanit.utils.network.layer.macroscopic.SpatialMovement;
 import org.goplanit.utils.network.layer.macroscopic.intersection.IntersectionUtils;
 import org.goplanit.utils.network.layer.macroscopic.intersection.SpatialIntersection;
 import org.goplanit.utils.network.layer.physical.LinkSegment;
-import org.goplanit.algorithms.shortest.ShortestPathSearchUtils;
+import org.goplanit.algorithms.shortest.ShortestPathBreadthFirstUtils;
 
 /**
  * Utilities answering what modes can do inside a spatial intersection: where a mode can get from a segment over its
@@ -36,7 +36,7 @@ public class SpatialIntersectionUtils {
 
   /**
    * Search from an approach over the internal segments of a spatial intersection for a mode, see
-   * {@link #findExitsReached}, through {@link ShortestPathSearchUtils#findShortestConnectionsForMode}: it never
+   * {@link #findExitsReached}, through {@link ShortestPathBreadthFirstUtils#findShortestConnectionsForMode}: it never
    * goes back along the link it just came along, nor onto the approach's own link, so a mode cannot get round a turn
    * banned at a member node by driving into a two-way inner link and straight back
    *
@@ -57,7 +57,7 @@ public class SpatialIntersectionUtils {
       final LinkSegment approach, final Mode mode, boolean respectBannedTurns) {
     Predicate<LinkSegment> isInternal =
         segment -> ListUtils.containsByIdentity(intersection.getInternalSegments(), segment);
-    return ShortestPathSearchUtils.findShortestConnectionsForMode(layer, approach, mode, isInternal,
+    return ShortestPathBreadthFirstUtils.findShortestConnectionsForMode(layer, approach, mode, isInternal,
         segment -> isInternal.test(segment) || intersection.isExitSegment(segment), respectBannedTurns);
   }
 

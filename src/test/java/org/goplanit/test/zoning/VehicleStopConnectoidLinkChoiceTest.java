@@ -9,6 +9,7 @@ import org.goplanit.utils.geo.PlanitJtsCrsUtils;
 import org.goplanit.utils.geo.PlanitJtsUtils;
 import org.goplanit.utils.id.IdGroupingToken;
 import org.goplanit.utils.locale.CountryNames;
+import org.goplanit.utils.misc.Pair;
 import org.goplanit.utils.mode.Mode;
 import org.goplanit.utils.mode.PredefinedModeType;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLink;
@@ -22,6 +23,7 @@ import org.locationtech.jts.geom.Point;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.SortedSet;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -54,6 +56,28 @@ public class VehicleStopConnectoidLinkChoiceTest extends LayerTestBase {
 
   /** the buffer beyond the closest link within which links are compared further */
   private static final double BUFFER_METERS = 8;
+
+  /** a connectoid location on the segment's link straight north of the waiting area, at its distance from it */
+  private static VehicleStopConnectoidLocationOnLinkSegment stopNorthOfWaitingArea(MacroscopicLinkSegment segment) {
+    var location = PlanitJtsUtils.createPoint(
+        WAITING_AREA.getX(), segment.getParent().getGeometry().getCoordinateN(0).getY());
+    return VehicleStopConnectoidLocationOnLinkSegment.of(location, WAITING_AREA, false, GEO_UTILS);
+  }
+
+  /** the link opposite to the directions the waiting area is connected in, by the given segments, among the
+   * candidates, found as the converters find it for a train or metro platform; null when the waiting area is not
+   * connected in one direction only or no candidate qualifies */
+  private static Pair<MacroscopicLink, SortedSet<MacroscopicLinkSegment>> chooseOtherDirection(
+      List<MacroscopicLinkSegment> connected, List<MacroscopicLinkSegment> candidates, Mode mode) {
+    var directions = ZoningConverterUtils.findDirectionsIfConnectedOneWayOnly(connected, mode, GEO_UTILS);
+    if(directions == null) {
+      return null;
+    }
+    double maxMeters = ZoningConverterUtils.findMetersFromWaitingAreaCentreToNearestAccessNode(
+        WAITING_AREA, connected, GEO_UTILS) + BUFFER_METERS;
+    return ZoningConverterUtils.findVehicleStopConnectoidLinkOppositeTo(directions, candidates, mode,
+        (segment, accessMode) -> stopNorthOfWaitingArea(segment), BUFFER_METERS, maxMeters, GEO_UTILS);
+  }
 
   private Mode bus;
 
@@ -321,5 +345,60 @@ public class VehicleStopConnectoidLinkChoiceTest extends LayerTestBase {
 
     assertEquals(Set.of(x.getLinkSegmentBa()), forBus);
     assertEquals(Set.of(x.getLinkSegmentAb(), x.getLinkSegmentBa()), forTrain);
+  }
+
+  // THE OTHER DIRECTION
+
+  /**
+   * "A platform connected in one direction only": connected to one-way track X, eastbound, it gets one-way track Z,
+   * westbound, its stop 5 m from the waiting area, within the buffer beyond its own connectoid at the end of X
+   */
+  @Test
+  public void otherDirectionIsFoundForATrainPlatformConnectedInOneDirectionOnly() {
+    var x = linkAt(1, capacity2000, null);
+    var z = linkAt(5, null, capacity2000);
+
+    var result = chooseOtherDirection(
+        List.of(x.getLinkSegmentAb()), List.of(x.getLinkSegmentAb(), z.getLinkSegmentBa()), train);
+
+    assertSame(z, result.first());
+    assertEquals(Set.of(z.getLinkSegmentBa()), result.second());
+  }
+
+  /** "Track of the other direction beyond the buffer": westbound track W, 20 m away, is not taken */
+  @Test
+  public void otherDirectionBeyondTheBufferIsNotTaken() {
+    var x = linkAt(1, capacity2000, null);
+    var w = linkAt(20, null, capacity2000);
+
+    assertNull(chooseOtherDirection(List.of(x.getLinkSegmentAb()), List.of(w.getLinkSegmentBa()), train));
+  }
+
+  /** "A platform already connected in both directions": connected to X eastbound and Y westbound, nothing is added */
+  @Test
+  public void noOtherDirectionForAPlatformConnectedInBothDirections() {
+    var x = linkAt(1, capacity2000, null);
+    var y = linkAt(3, null, capacity2000);
+
+    assertNull(ZoningConverterUtils.findDirectionsIfConnectedOneWayOnly(
+        List.of(x.getLinkSegmentAb(), y.getLinkSegmentBa()), train, GEO_UTILS));
+  }
+
+  /** "A platform on two-way track": connected to two-way track X, nothing is added */
+  @Test
+  public void noOtherDirectionForAPlatformOnTwoWayTrack() {
+    var x = linkAt(1, capacity2000, capacity2000);
+
+    assertNull(ZoningConverterUtils.findDirectionsIfConnectedOneWayOnly(
+        List.of(x.getLinkSegmentAb()), train, GEO_UTILS));
+  }
+
+  /** "Track of the same direction": the only other track within the buffer, Z, runs eastbound too */
+  @Test
+  public void trackOfTheSameDirectionIsNotTheOtherDirection() {
+    var x = linkAt(1, capacity2000, null);
+    var z = linkAt(5, capacity2000, null);
+
+    assertNull(chooseOtherDirection(List.of(x.getLinkSegmentAb()), List.of(z.getLinkSegmentAb()), train));
   }
 }

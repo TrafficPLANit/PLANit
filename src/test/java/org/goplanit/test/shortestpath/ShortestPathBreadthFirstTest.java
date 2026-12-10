@@ -5,29 +5,57 @@ import java.util.Set;
 
 import org.goplanit.algorithms.shortest.ShortestPathBreadthFirst;
 import org.goplanit.network.MacroscopicNetwork;
+import org.goplanit.network.layer.macroscopic.AccessGroupPropertiesFactory;
 import org.goplanit.test.LayerTestBase;
 import org.goplanit.utils.graph.Edge;
 import org.goplanit.utils.id.IdGroupingToken;
+import org.goplanit.utils.mode.Mode;
+import org.goplanit.utils.mode.PredefinedModeType;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegment;
+import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegmentType;
 import org.goplanit.utils.network.layer.physical.Node;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.goplanit.algorithms.shortest.ShortestPathSearchUtils;
+import org.goplanit.algorithms.shortest.ShortestPathBreadthFirstUtils;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests the shortest search over the part of a graph around where it starts, along edges in either direction and
- * along edge segments with turns that can be refused. Costs are link lengths in km
+ * along edge segments with turns that can be refused, and the shortest connection of a mode without turning back.
+ * Costs are link lengths in km
  *
  * @author markr
  */
 public class ShortestPathBreadthFirstTest extends LayerTestBase {
 
+  /** the network of the layer */
+  private MacroscopicNetwork network;
+
+  /** bus, the mode the connections are for */
+  private Mode bus;
+
+  /** a road buses may use */
+  private MacroscopicLinkSegmentType road;
+
+  /** a one-way road from a to b of the given length */
+  private void oneWayRoad(int a, int b, double lengthKm) {
+    link(a, b, road, null).setLengthKm(lengthKm);
+  }
+
+  /** a two-way road between a and b of the given length */
+  private void twoWayRoad(int a, int b, double lengthKm) {
+    twoWay(a, b, road).setLengthKm(lengthKm);
+  }
+
   @BeforeEach
   public void setUp() {
-    var network = new MacroscopicNetwork(IdGroupingToken.collectGlobalToken());
+    network = new MacroscopicNetwork(IdGroupingToken.collectGlobalToken());
     layer = network.getTransportLayers().getFactory().registerNew();
+    bus = network.getModes().getFactory().registerNew(PredefinedModeType.BUS);
+    layer.registerSupportedMode(bus);
+    road = layer.getLinkSegmentTypes().getFactory().registerNew("road", 1800, 180);
+    AccessGroupPropertiesFactory.createOnLinkSegmentType(road, 50, List.of(bus));
   }
 
   /** one-way link from a to b of the given length */
@@ -125,9 +153,9 @@ public class ShortestPathBreadthFirstTest extends LayerTestBase {
     oneWay(1, 2, 1);
     oneWay(2, 0, 1);
 
-    var result = ShortestPathSearchUtils.findShortestConnections(
+    var result = ShortestPathBreadthFirstUtils.findShortestConnections(
         nodes.get(0), edge -> edge != direct, node -> true, 5000);
-    var withinOneAndAHalf = ShortestPathSearchUtils.findShortestConnections(
+    var withinOneAndAHalf = ShortestPathBreadthFirstUtils.findShortestConnections(
         nodes.get(0), edge -> edge != direct, node -> true, 1500);
 
     assertEquals(2000, result.getCostToReach(nodes.get(1)), 1e-6);
@@ -250,5 +278,110 @@ public class ShortestPathBreadthFirstTest extends LayerTestBase {
         Double.POSITIVE_INFINITY);
 
     assertEquals(Set.of(segment(2, 3), segment(1, 2)), result.getReached());
+  }
+
+  // CONNECTION WITHOUT TURNING BACK
+
+  /**
+   * From a stop's link back onto its other direction, the connection goes round the block beyond the stop's node
+   * <pre>
+   *   3 &lt;--100-- 2
+   *   |          ^
+   *  100        100       block one-way 0-&gt;1-&gt;2-&gt;3-&gt;0
+   *   v          |
+   *   0 --100--&gt; 1
+   *   |
+   *   25                  two-way 0-4
+   *   |
+   *   4
+   * </pre>
+   */
+  @Test
+  public void connectionGoesRoundTheBlock() {
+    node(0, 100);
+    node(100, 100);
+    node(100, 200);
+    node(0, 200);
+    node(0, 75);
+    oneWayRoad(0, 1, 0.1);
+    oneWayRoad(1, 2, 0.1);
+    oneWayRoad(2, 3, 0.1);
+    oneWayRoad(3, 0, 0.1);
+    twoWayRoad(0, 4, 0.025);
+
+    var connection = ShortestPathBreadthFirstUtils.findShortestConnectionForMode(
+        segment(4, 0), segment(0, 4), bus, Double.POSITIVE_INFINITY);
+
+    assertEquals(List.of(segment(4, 0), segment(0, 1), segment(1, 2), segment(2, 3), segment(3, 0), segment(0, 4)),
+        connection);
+  }
+
+  /**
+   * From a stop's link in the middle of a road, the connection drives on to a loop beyond the next node and comes back
+   * along the same road, passing that node twice, which a search over nodes cannot give
+   * <pre>
+   *                3
+   *              ^   \
+   *            100    100     loop one-way 1-&gt;2-&gt;3-&gt;1
+   *            /       v
+   *   4 -25- 0 --100-- 1 --100--&gt; 2      4-0 and 0-1 two-way
+   * </pre>
+   */
+  @Test
+  public void connectionComesBackAlongTheSameRoad() {
+    createRoadWithLoopBeyondNextNode();
+
+    var connection = ShortestPathBreadthFirstUtils.findShortestConnectionForMode(
+        segment(4, 0), segment(0, 4), bus, Double.POSITIVE_INFINITY);
+
+    assertEquals(List.of(segment(4, 0), segment(0, 1), segment(1, 2), segment(2, 3), segment(3, 1), segment(1, 0),
+        segment(0, 4)), connection);
+  }
+
+  /**
+   * The connection round the loop is 525 m from where the start ends, so within 300 m there is none, nor for a mode
+   * the roads do not allow
+   */
+  @Test
+  public void connectionBeyondTheDistanceOrForAnotherModeGivesNone() {
+    createRoadWithLoopBeyondNextNode();
+    var train = network.getModes().getFactory().registerNew(PredefinedModeType.TRAIN);
+
+    assertNull(ShortestPathBreadthFirstUtils.findShortestConnectionForMode(segment(4, 0), segment(0, 4), bus, 300));
+    assertNull(ShortestPathBreadthFirstUtils.findShortestConnectionForMode(
+        segment(4, 0), segment(0, 4), train, Double.POSITIVE_INFINITY));
+  }
+
+  /**
+   * From the end of a dead end there is no connection back onto the other direction without turning back
+   * <pre>
+   *   0 --25-- 1     two-way, 0 a dead end
+   * </pre>
+   */
+  @Test
+  public void connectionFromDeadEndGivesNone() {
+    node(0, 100);
+    node(0, 75);
+    twoWayRoad(0, 1, 0.025);
+
+    assertNull(ShortestPathBreadthFirstUtils.findShortestConnectionForMode(
+        segment(1, 0), segment(0, 1), bus, Double.POSITIVE_INFINITY));
+  }
+
+  /**
+   * A two-way road 4-0-1-2 with a one-way loop 1-&gt;2-&gt;3-&gt;1 beyond node 1, see
+   * {@link #connectionComesBackAlongTheSameRoad()}
+   */
+  private void createRoadWithLoopBeyondNextNode() {
+    node(0, 0);
+    node(100, 0);
+    node(200, 0);
+    node(150, 100);
+    node(-25, 0);
+    twoWayRoad(0, 1, 0.1);
+    oneWayRoad(1, 2, 0.1);
+    oneWayRoad(2, 3, 0.1);
+    oneWayRoad(3, 1, 0.1);
+    twoWayRoad(0, 4, 0.025);
   }
 }

@@ -12,7 +12,7 @@ import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegment;
 import org.goplanit.utils.network.layer.macroscopic.SpatialMovement;
 import org.goplanit.utils.network.layer.physical.LinkSegment;
 import org.junit.jupiter.api.Test;
-import org.goplanit.algorithms.shortest.ShortestPathSearchUtils;
+import org.goplanit.algorithms.shortest.ShortestPathBreadthFirstUtils;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -138,15 +138,15 @@ public class MovementsTest extends IntersectionConsolidationTestBase {
     var westbound = List.of(segment(8, B), segment(B, A), segment(A, 9));
     Predicate<LinkSegment> onWestbound = segment -> ListUtils.containsByIdentity(westbound, segment);
 
-    var reached = ShortestPathSearchUtils.findShortestConnectionsForMode(
+    var reached = ShortestPathBreadthFirstUtils.findShortestConnectionsForMode(
         layer, segment(8, B), car, onWestbound, onWestbound, true);
     assertEquals(Set.copyOf(westbound), Set.copyOf(reached.getReached()));
     assertEquals(15, reached.getCostToReach(segment(A, 9)), 1e-9);
 
     layer.getBannedTurns().getFactory().registerNew(segment(B, A), segment(A, 9), List.of(car));
-    assertFalse(ShortestPathSearchUtils.findShortestConnectionsForMode(
+    assertFalse(ShortestPathBreadthFirstUtils.findShortestConnectionsForMode(
         layer, segment(8, B), car, onWestbound, onWestbound, true).getReached().contains(segment(A, 9)));
-    assertTrue(ShortestPathSearchUtils.findShortestConnectionsForMode(
+    assertTrue(ShortestPathBreadthFirstUtils.findShortestConnectionsForMode(
         layer, segment(8, B), car, onWestbound, onWestbound, false).getReached().contains(segment(A, 9)));
   }
 

@@ -28,7 +28,7 @@ import org.goplanit.utils.network.layer.modifier.consolidator.IntersectionConsol
 import org.goplanit.utils.network.layer.physical.Link;
 import org.goplanit.utils.network.layer.physical.LinkSegment;
 import org.goplanit.utils.network.layer.physical.Node;
-import org.goplanit.algorithms.shortest.ShortestPathSearchUtils;
+import org.goplanit.algorithms.shortest.ShortestPathBreadthFirstUtils;
 
 /**
  * An intersection cluster: parsed intersections within the joining reach of each other along the road,
@@ -234,7 +234,7 @@ class IntersectionCluster {
     var subsetNodes = new LinkedHashSet<>(subsetMemberNodes);
     var joinedPairs = new ArrayList<Pair<Intersection, Intersection>>();
     for (var node : subsetMemberNodes) {
-      var connections = ShortestPathSearchUtils.findShortestConnections(node,
+      var connections = ShortestPathBreadthFirstUtils.findShortestConnections(node,
           IntersectionConsolidator.IS_ROAD_LINK, allowed::contains, settings.getMaximumJoiningReachMeters());
       for (var reached : connections.getReached()) {
         if (reached != node && subsetMemberNodes.contains(reached)) {

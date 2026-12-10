@@ -21,7 +21,7 @@ import org.goplanit.utils.pricing.PricingProblemKind;
 import org.goplanit.utils.pricing.PricingSchemeGate;
 import org.goplanit.utils.pricing.PricingSchemeSection;
 import org.goplanit.utils.problem.Problems;
-import org.goplanit.algorithms.shortest.ShortestPathSearchUtils;
+import org.goplanit.algorithms.shortest.ShortestPathBreadthFirstUtils;
 
 /**
  * An entry-exit scheme: one or more toll roads priced as one, by a table of amounts per pair of entry and exit gate
@@ -157,7 +157,7 @@ public class EntryExitPricingSchemeImpl extends PricingSchemeOnTollRoadsImpl<Fro
       for (var entry : fromGate.getEntryLinkSegments()) {
         var layer = findLayerTolling(entry);
         for (var mode : getChargedModes()) {
-          var reached = ShortestPathSearchUtils.findShortestConnectionsForMode(layer, entry, mode,
+          var reached = ShortestPathBreadthFirstUtils.findShortestConnectionsForMode(layer, entry, mode,
               linkSegment -> isPricedLinkSegment(layer, linkSegment),
               linkSegment -> isPricedLinkSegment(layer, linkSegment), true).getReached();
           for (var toGate : gates) {
