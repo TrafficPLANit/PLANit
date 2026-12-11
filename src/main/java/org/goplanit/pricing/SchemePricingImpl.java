@@ -12,7 +12,7 @@ import org.goplanit.utils.containers.ContainerUtils;
 import org.goplanit.utils.containers.ListUtils;
 import org.goplanit.utils.id.ExternalIdAbleUtils;
 import org.goplanit.utils.mode.Mode;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.pricing.ModesMinimumPrice;
 import org.goplanit.utils.pricing.PriceRule;
 import org.goplanit.utils.pricing.PriceOverride;
@@ -47,7 +47,7 @@ public abstract class SchemePricingImpl<P extends PriceRule<P>> implements Schem
   private static final long serialVersionUID = -1384426970153879215L;
 
   /**
-   * The overrides limited to modes charged, see {@link #limitToModes(Object, PricedModeSelection, Collection,
+   * The overrides limited to modes charged, see {@link #limitToModes(Object, PricedModeInfo, Collection,
    * Function, Problems, String, String)}
    *
    * @param <P> the kind of price rule
@@ -155,9 +155,9 @@ public abstract class SchemePricingImpl<P extends PriceRule<P>> implements Schem
    */
   protected static <T> T limitToModes(
       T part,
-      PricedModeSelection modes,
+      PricedModeInfo modes,
       Collection<Mode> chargedModes,
-      Function<PricedModeSelection, T> withModes,
+      Function<PricedModeInfo, T> withModes,
       Problems<PricingProblemKind> problems,
       String subject,
       String partName) {
@@ -171,7 +171,7 @@ public abstract class SchemePricingImpl<P extends PriceRule<P>> implements Schem
         partName + " for " + ExternalIdAbleUtils.toIdsAsString(dropped));
     problems.addIf(
         named.isEmpty(), PricingProblemKind.LEFT_WITHOUT_MODES, "", subject, partName + " dropped");
-    return named.isEmpty() ? null : withModes.apply(PricedModeSelection.named(named));
+    return named.isEmpty() ? null : withModes.apply(PricedModeInfo.named(named));
   }
 
   /**
@@ -225,7 +225,7 @@ public abstract class SchemePricingImpl<P extends PriceRule<P>> implements Schem
       }
     }
     var keptMinimums = modesMinimumPrices.stream()
-        .map(modesMinimumPrice -> limitToModes(modesMinimumPrice, modesMinimumPrice.getPricedModeSelection(),
+        .map(modesMinimumPrice -> limitToModes(modesMinimumPrice, modesMinimumPrice.getPricedModeInfo(),
             chargedModes,
             modes -> (ModesMinimumPrice) new ModesMinimumPriceImpl(modesMinimumPrice.getAmountInCurrency(), modes),
             problems, "", "minimum"))

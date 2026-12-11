@@ -5,7 +5,7 @@ import java.util.List;
 import org.goplanit.utils.id.IdGroupingToken;
 import org.goplanit.utils.id.ManagedIdEntityFactoryImpl;
 import org.goplanit.utils.misc.Pair;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.network.layer.macroscopic.tollroad.TollRoad;
 import org.goplanit.utils.pricing.LocationPricingScheme;
 import org.goplanit.utils.pricing.LocationPricingSchemeFactory;
@@ -65,7 +65,7 @@ public class LocationPricingSchemeFactoryImpl extends ManagedIdEntityFactoryImpl
   @Override
   public Pair<LocationPricingScheme, Problems<PricingProblemKind>> registerNew(
       String name,
-      PricedModeSelection modes,
+      PricedModeInfo modes,
       List<TollRoad> tollRoads,
       List<PricingSchemeSection> sections,
       SchemePricing<StartWithPerKmPriceRule> pricing) {

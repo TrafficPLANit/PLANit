@@ -13,7 +13,7 @@ import org.goplanit.utils.id.IdGenerator;
 import org.goplanit.utils.id.IdGroupingToken;
 import org.goplanit.utils.mode.Mode;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegment;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.network.layer.macroscopic.tollroad.TollRoad;
 import org.goplanit.utils.network.layer.physical.LinkSegment;
 
@@ -36,7 +36,7 @@ public class TollRoadImpl extends ExternalIdAbleImpl implements TollRoad {
   private final List<MacroscopicLinkSegment> linkSegments;
 
   /** the modes that pay, as given */
-  private final PricedModeSelection pricedModeSelection;
+  private final PricedModeInfo pricedModeInfo;
 
   /** the name, null when it has none */
   private String name;
@@ -46,15 +46,15 @@ public class TollRoadImpl extends ExternalIdAbleImpl implements TollRoad {
    *
    * @param groupId contiguous id generation within this group for instances of this class
    * @param linkSegments of the toll road
-   * @param pricedModeSelection the modes that pay on it, as given
+   * @param pricedModeInfo the modes that pay on it, as given
    */
   protected TollRoadImpl(
       final IdGroupingToken groupId,
       final Collection<? extends MacroscopicLinkSegment> linkSegments,
-      final PricedModeSelection pricedModeSelection) {
+      final PricedModeInfo pricedModeInfo) {
     super(IdGenerator.generateId(groupId, TOLL_ROAD_ID_CLASS));
     this.linkSegments = new ArrayList<>(linkSegments);
-    this.pricedModeSelection = pricedModeSelection;
+    this.pricedModeInfo = pricedModeInfo;
   }
 
   /**
@@ -68,7 +68,7 @@ public class TollRoadImpl extends ExternalIdAbleImpl implements TollRoad {
   protected TollRoadImpl(final TollRoadImpl other, boolean deepCopy) {
     super(other);
     this.linkSegments = new ArrayList<>(other.linkSegments);
-    this.pricedModeSelection = other.pricedModeSelection;
+    this.pricedModeInfo = other.pricedModeInfo;
     this.name = other.name;
   }
 
@@ -142,8 +142,8 @@ public class TollRoadImpl extends ExternalIdAbleImpl implements TollRoad {
    * {@inheritDoc}
    */
   @Override
-  public PricedModeSelection getPricedModeSelection() {
-    return pricedModeSelection;
+  public PricedModeInfo getPricedModeInfo() {
+    return pricedModeInfo;
   }
 
   /**
@@ -151,7 +151,7 @@ public class TollRoadImpl extends ExternalIdAbleImpl implements TollRoad {
    */
   @Override
   public Set<Mode> findPricedModes(Collection<? extends Mode> modes) {
-    return pricedModeSelection.findPricedModesIn(modes, PricedModeSelection::isPricedByDefault);
+    return pricedModeInfo.findPricedModesIn(modes, PricedModeInfo::isPricedByDefault);
   }
 
   /**

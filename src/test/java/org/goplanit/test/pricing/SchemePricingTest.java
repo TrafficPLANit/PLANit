@@ -8,7 +8,7 @@ import org.goplanit.utils.id.IdGroupingToken;
 import org.goplanit.utils.mode.Mode;
 import org.goplanit.utils.mode.PredefinedModeType;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegment;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.pricing.*;
 import org.goplanit.utils.pricing.FromToGatesPriceRule;
 import org.junit.jupiter.api.AfterEach;
@@ -63,7 +63,7 @@ public class SchemePricingTest {
    * @return the override
    */
   private static <P extends PriceRule<P>> PriceOverride<P> factorOverride(double factor, Mode... modes) {
-    return new PriceOverrideImpl<>(PricedModeSelection.named(List.of(modes)), null, factor);
+    return new PriceOverrideImpl<>(PricedModeInfo.named(List.of(modes)), null, factor);
   }
 
   private Mode car;
@@ -153,7 +153,7 @@ public class SchemePricingTest {
     var tunnel = section();
     var morning = new PricingTimeBandImpl<>("morning", List.of(entry(WEEKDAYS, 420, 120)),
         priceRule(null, null, new SectionPriceRuleImpl(tunnel, null, 0.55)), List.of());
-    var motorBikeStart = new PriceOverrideImpl<>(PricedModeSelection.named(List.of(motorBike)), priceRule(0.50, null),
+    var motorBikeStart = new PriceOverrideImpl<>(PricedModeInfo.named(List.of(motorBike)), priceRule(0.50, null),
         null);
     var pricing = new StartWithPerKmSchemePricingImpl(
         priceRule(1.00, null, new SectionPriceRuleImpl(tunnel, null, 0.40)), List.of(motorBikeStart),
@@ -278,14 +278,14 @@ public class SchemePricingTest {
    */
   @Test
   public void partsThatMakeNoSenseAreRefused() {
-    var named = PricedModeSelection.named(List.of(heavyGoods));
+    var named = PricedModeInfo.named(List.of(heavyGoods));
     assertThrows(IllegalArgumentException.class,
         () -> new PriceOverrideImpl<>(named, priceRule(1.00, null), 3.0));
     assertThrows(IllegalArgumentException.class, () -> new PriceOverrideImpl<StartWithPerKmPriceRule>(named, null,
         null));
     assertThrows(IllegalArgumentException.class, () -> new PriceOverrideImpl<>(named, priceRule(null, null), null));
     assertThrows(IllegalArgumentException.class, () -> new PriceOverrideImpl<StartWithPerKmPriceRule>(
-        PricedModeSelection.exempting(List.of(car)), null, 3.0));
+        PricedModeInfo.exempting(List.of(car)), null, 3.0));
     assertThrows(IllegalArgumentException.class, () -> new PricingTimeBandImpl<>("band", List.of(), priceRule(1.0,
         null),
         List.of()));
@@ -376,8 +376,8 @@ public class SchemePricingTest {
    */
   @Test
   public void minimumsAndOverridesApplyToTheirModes() {
-    var everyMode = new ModesMinimumPriceImpl(2.00, PricedModeSelection.unspecified());
-    var trucks = new ModesMinimumPriceImpl(3.00, PricedModeSelection.named(List.of(heavyGoods)));
+    var everyMode = new ModesMinimumPriceImpl(2.00, PricedModeInfo.implicitlyPriced());
+    var trucks = new ModesMinimumPriceImpl(3.00, PricedModeInfo.named(List.of(heavyGoods)));
     assertTrue(everyMode.appliesTo(car));
     assertTrue(trucks.appliesTo(heavyGoods));
     assertFalse(trucks.appliesTo(car));

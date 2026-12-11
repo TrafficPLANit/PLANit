@@ -9,7 +9,7 @@ import org.goplanit.pricing.PricingTimeBandImpl;
 import org.goplanit.pricing.SectionPriceRuleImpl;
 import org.goplanit.pricing.StartWithPerKmPriceRuleImpl;
 import org.goplanit.pricing.StartWithPerKmSchemePricingImpl;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.pricing.*;
 import org.goplanit.utils.pricing.FromToGatesPriceRule;
 import org.junit.jupiter.api.Test;
@@ -57,12 +57,12 @@ public class PriceLookupTableTest extends NetworkPricingTestBase {
     var peak = new PricingTimeBandImpl<StartWithPerKmPriceRule>("peak", List.of(entry(WEEKDAYS, 420, 120)),
         new StartWithPerKmPriceRuleImpl(4.41, null, List.of(new SectionPriceRuleImpl(section, null, 0.95))), List.of());
     var night = new PricingTimeBandImpl<StartWithPerKmPriceRule>("night", List.of(entry(Set.of(), 1260, 480)), null,
-        List.of(new PriceOverrideImpl<>(PricedModeSelection.named(List.of(heavyGoods)), null, 1.0)));
+        List.of(new PriceOverrideImpl<>(PricedModeInfo.named(List.of(heavyGoods)), null, 1.0)));
     var schemePricing = new StartWithPerKmSchemePricingImpl(
         new StartWithPerKmPriceRuleImpl(2.76, 0.5, List.of(new SectionPriceRuleImpl(section, 1.0, 0.8))),
-        List.of(new PriceOverrideImpl<>(PricedModeSelection.named(List.of(heavyGoods)), null, 3.0)),
+        List.of(new PriceOverrideImpl<>(PricedModeInfo.named(List.of(heavyGoods)), null, 3.0)),
         List.of(peak, night), distanceBandsFreeFirst20KmAndAQuarterLessFrom200Km(), List.of());
-    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeSelection.unspecified(),
+    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
         List.of(m4), List.of(section), schemePricing).first();
 
     var table = (StartWithPerKmPriceLookupTable) pricing.createPriceLookupTable(scheme);
@@ -113,9 +113,9 @@ public class PriceLookupTableTest extends NetworkPricingTestBase {
         new FromToGatesPriceRuleImpl(List.of(new GateFromToAmountImpl(south, north, 6.10))), List.of());
     var schemePricing = new FromToGatesSchemePricingImpl(
         new FromToGatesPriceRuleImpl(List.of(new GateFromToAmountImpl(south, north, 4.90))),
-        List.of(new PriceOverrideImpl<>(PricedModeSelection.named(List.of(heavyGoods)), null, 3.0)), List.of(peak),
+        List.of(new PriceOverrideImpl<>(PricedModeInfo.named(List.of(heavyGoods)), null, 3.0)), List.of(peak),
         distanceBandsFreeFirst20KmAndAQuarterLessFrom200Km(), List.of());
-    var scheme = pricing.getEntryExitSchemes().getFactory().registerNew("m8", PricedModeSelection.unspecified(),
+    var scheme = pricing.getEntryExitSchemes().getFactory().registerNew("m8", PricedModeInfo.implicitlyPriced(),
         List.of(m8), List.of(south, north), schemePricing).first();
 
     var table = (FromToGatesPriceLookupTable) pricing.createPriceLookupTable(scheme);
@@ -143,7 +143,7 @@ public class PriceLookupTableTest extends NetworkPricingTestBase {
     var schemePricing = new StartWithPerKmSchemePricingImpl(
         new StartWithPerKmPriceRuleImpl(null, 0.64, List.of(new SectionPriceRuleImpl(section, null, 0.40))), List.of(),
         List.of(), List.of(), List.of());
-    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeSelection.unspecified(),
+    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
         List.of(m4), List.of(section), schemePricing).first();
 
     var table = (StartWithPerKmPriceLookupTable) pricing.createPriceLookupTable(scheme);
@@ -163,11 +163,11 @@ public class PriceLookupTableTest extends NetworkPricingTestBase {
   public void minimumAndCapPerUse() {
     var schemePricing = new StartWithPerKmSchemePricingImpl(new StartWithPerKmPriceRuleImpl(1.0, 0.5, List.of()),
         List.of(), List.of(), List.of(),
-        List.of(new ModesMinimumPriceImpl(2.00, PricedModeSelection.named(List.of(car)))));
-    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeSelection.unspecified(),
+        List.of(new ModesMinimumPriceImpl(2.00, PricedModeInfo.named(List.of(car)))));
+    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
         List.of(m4), List.of(), schemePricing).first();
     pricing.getCaps().getFactory().registerNew(List.of(scheme), 12.25, null, PricingPeriod.USE,
-        PricedModeSelection.named(List.of(car)));
+        PricedModeInfo.named(List.of(car)));
 
     var table = (StartWithPerKmPriceLookupTable) pricing.createPriceLookupTable(scheme);
 

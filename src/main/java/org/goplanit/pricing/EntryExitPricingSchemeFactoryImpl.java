@@ -5,7 +5,7 @@ import java.util.List;
 import org.goplanit.utils.id.IdGroupingToken;
 import org.goplanit.utils.id.ManagedIdEntityFactoryImpl;
 import org.goplanit.utils.misc.Pair;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.network.layer.macroscopic.tollroad.TollRoad;
 import org.goplanit.utils.pricing.*;
 import org.goplanit.utils.pricing.FromToGatesPriceRule;
@@ -61,7 +61,7 @@ public class EntryExitPricingSchemeFactoryImpl extends ManagedIdEntityFactoryImp
   @Override
   public Pair<EntryExitPricingScheme, Problems<PricingProblemKind>> registerNew(
       String name,
-      PricedModeSelection modes,
+      PricedModeInfo modes,
       List<TollRoad> tollRoads,
       List<PricingSchemeGate> gates,
       SchemePricing<FromToGatesPriceRule> pricing) {

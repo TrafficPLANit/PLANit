@@ -15,7 +15,7 @@ import org.goplanit.utils.id.IdGroupingToken;
 import org.goplanit.utils.mode.Mode;
 import org.goplanit.utils.network.layer.MacroscopicNetworkLayer;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegment;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.network.layer.physical.LinkSegment;
 import org.goplanit.utils.network.layers.MacroscopicNetworkLayers;
 import org.goplanit.utils.pricing.ModePricingScheme;
@@ -55,7 +55,7 @@ public class ModePricingSchemeImpl extends PricingSchemeImpl<StartWithPerKmPrice
    *
    * @param groupId contiguous id generation within this group for instances of this class
    * @param name of the scheme, null for none
-   * @param pricedModeSelection the modes charged, as given
+   * @param pricedModeInfo the modes charged, as given
    * @param layers of the network the scheme charges on
    * @param linkSegmentCoverage the link segments charged on, as given
    * @param sections of the scheme, may be empty
@@ -64,12 +64,12 @@ public class ModePricingSchemeImpl extends PricingSchemeImpl<StartWithPerKmPrice
   protected ModePricingSchemeImpl(
       IdGroupingToken groupId,
       String name,
-      PricedModeSelection pricedModeSelection,
+      PricedModeInfo pricedModeInfo,
       MacroscopicNetworkLayers layers,
       ModePricingSchemeLinkSegmentCoverage linkSegmentCoverage,
       Collection<? extends PricingSchemeSection> sections,
       SchemePricing<StartWithPerKmPriceRule> pricing) {
-    super(groupId, name, pricedModeSelection, layers, pricing);
+    super(groupId, name, pricedModeInfo, layers, pricing);
     this.linkSegmentCoverage = linkSegmentCoverage;
     this.sections = new ArrayList<>(sections);
     this.modeSchemeId = IdGenerator.generateId(groupId, MODE_SCHEME_ID_CLASS);
@@ -91,14 +91,14 @@ public class ModePricingSchemeImpl extends PricingSchemeImpl<StartWithPerKmPrice
   /**
    * {@inheritDoc}
    * <p>
-   * Its priced mode selection picks from the modes its layers support; a selection naming none charges those the
-   * default rule prices, see {@link PricedModeSelection#isPricedByDefault}.
+   * Its priced mode info picks from the modes its layers support; one naming no mode charges those the default
+   * rule prices, see {@link PricedModeInfo#isPricedByDefault}.
    * </p>
    */
   @Override
   public Set<Mode> getChargedModes() {
-    return Collections.unmodifiableSet(getPricedModeSelection()
-        .findPricedModesIn(getLayers().getSupportedModes(), PricedModeSelection::isPricedByDefault));
+    return Collections.unmodifiableSet(getPricedModeInfo()
+        .findPricedModesIn(getLayers().getSupportedModes(), PricedModeInfo::isPricedByDefault));
   }
 
   /**

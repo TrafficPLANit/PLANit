@@ -8,7 +8,7 @@ import org.goplanit.utils.id.IdGroupingToken;
 import org.goplanit.utils.mode.Mode;
 import org.goplanit.utils.mode.PredefinedModeType;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegment;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.network.layer.macroscopic.tollroad.TollRoad;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,7 +50,7 @@ public class TollRoadsTest extends LayerTestBase {
    * @param segmentEnds the nodes each link segment runs between, in pairs: from, to
    * @return the toll road registered, null when none of its link segments could be added
    */
-  private TollRoad tollRoad(PricedModeSelection pricedModes, int... segmentEnds) {
+  private TollRoad tollRoad(PricedModeInfo pricedModes, int... segmentEnds) {
     var linkSegments = new ArrayList<MacroscopicLinkSegment>();
     for (int i = 0; i < segmentEnds.length; i += 2) {
       linkSegments.add(segment(segmentEnds[i], segmentEnds[i + 1]));
@@ -94,7 +94,7 @@ public class TollRoadsTest extends LayerTestBase {
    */
   @Test
   public void tollRoadOfALinkSegmentIsTheOneHoldingIt() {
-    var tollRoad = tollRoad(PricedModeSelection.unspecified(), 0, 1, 1, 2);
+    var tollRoad = tollRoad(PricedModeInfo.implicitlyPriced(), 0, 1, 1, 2);
     tollRoad.setName("M4");
 
     assertEquals(List.of(segment(0, 1), segment(1, 2)), tollRoad.getLinkSegments());
@@ -111,7 +111,7 @@ public class TollRoadsTest extends LayerTestBase {
    */
   @Test
   public void linkSegmentsAlreadyOnAnotherTollRoadAreFound() {
-    var first = tollRoad(PricedModeSelection.unspecified(), 0, 1, 1, 2);
+    var first = tollRoad(PricedModeInfo.implicitlyPriced(), 0, 1, 1, 2);
     var given = List.of(segment(1, 2), segment(2, 3), segment(2, 3), segment(1, 2));
 
     assertEquals(List.of(segment(1, 2)), layer.getTollRoads().findLinkSegmentsOnATollRoad(given));
@@ -125,14 +125,14 @@ public class TollRoadsTest extends LayerTestBase {
    */
   @Test
   public void tollRoadNamingNoModesIsPaidByTheDefaultPricedModes() {
-    var tollRoad = tollRoad(PricedModeSelection.unspecified(), 0, 1);
+    var tollRoad = tollRoad(PricedModeInfo.implicitlyPriced(), 0, 1);
     assertEquals(Set.of(car, heavyGoods), tollRoad.findPricedModes(List.of(car, heavyGoods, bus, bicycle, ambulance)));
   }
 
   /** A toll road naming heavy goods only is paid by heavy goods only, and car may still use it ("Trucks only") */
   @Test
   public void tollRoadNamingTrucksIsPaidByTrucksOnly() {
-    var tollRoad = tollRoad(PricedModeSelection.named(List.of(heavyGoods)), 0, 1, 1, 2);
+    var tollRoad = tollRoad(PricedModeInfo.named(List.of(heavyGoods)), 0, 1, 1, 2);
     assertEquals(Set.of(heavyGoods), tollRoad.findPricedModes(layer.getSupportedModes()));
     assertTrue(segment(0, 1).isModeAllowed(car));
   }
@@ -143,7 +143,7 @@ public class TollRoadsTest extends LayerTestBase {
    */
   @Test
   public void tollRoadExemptingMotorcyclesIsPaidByTheOthers() {
-    var tollRoad = tollRoad(PricedModeSelection.exempting(List.of(motorBike)), 0, 1);
+    var tollRoad = tollRoad(PricedModeInfo.exempting(List.of(motorBike)), 0, 1);
     assertEquals(Set.of(car, heavyGoods), tollRoad.findPricedModes(List.of(car, motorBike, heavyGoods)));
   }
 
@@ -153,8 +153,8 @@ public class TollRoadsTest extends LayerTestBase {
    */
   @Test
   public void pricedModeThatCannotUseTheRoadIsKeptAndFound() {
-    var tollRoad = tollRoad(PricedModeSelection.named(List.of(car, bicycle)), 0, 1, 1, 2);
-    assertEquals(List.of(car, bicycle), tollRoad.getPricedModeSelection().getPricedModes());
+    var tollRoad = tollRoad(PricedModeInfo.named(List.of(car, bicycle)), 0, 1, 1, 2);
+    assertEquals(List.of(car, bicycle), tollRoad.getPricedModeInfo().getPricedModes());
     assertEquals(Set.of(car, bicycle), tollRoad.findPricedModes(layer.getSupportedModes()));
     assertEquals(List.of(bicycle),
         LinkSegmentUtils.findModesAllowedByNone(List.of(car, bicycle), tollRoad.getLinkSegments()));
@@ -167,7 +167,7 @@ public class TollRoadsTest extends LayerTestBase {
    */
   @Test
   public void deepCopyOfLayerHoldsItsOwnTollRoadOnItsOwnLinkSegments() {
-    var tollRoad = tollRoad(PricedModeSelection.named(List.of(heavyGoods)), 0, 1, 1, 2);
+    var tollRoad = tollRoad(PricedModeInfo.named(List.of(heavyGoods)), 0, 1, 1, 2);
     tollRoad.setName("M4");
     tollRoad.setExternalId("way 1");
 
@@ -181,7 +181,7 @@ public class TollRoadsTest extends LayerTestBase {
     assertNull(copy.getTollRoads().getByLinkSegment(segment(0, 1)));
     assertEquals("M4", copied.getName());
     assertEquals("way 1", copied.getExternalId());
-    assertEquals(List.of(heavyGoods), copied.getPricedModeSelection().getPricedModes());
+    assertEquals(List.of(heavyGoods), copied.getPricedModeInfo().getPricedModes());
 
     copied.setName("M4 East");
     copy.getTollRoads().remove(copied);
@@ -194,8 +194,8 @@ public class TollRoadsTest extends LayerTestBase {
   /** Recreating the layer's ids renumbers its toll roads from zero, as it does its intersections */
   @Test
   public void recreatingTheLayerIdsRenumbersItsTollRoads() {
-    var first = tollRoad(PricedModeSelection.unspecified(), 0, 1);
-    var second = tollRoad(PricedModeSelection.unspecified(), 2, 3);
+    var first = tollRoad(PricedModeInfo.implicitlyPriced(), 0, 1);
+    var second = tollRoad(PricedModeInfo.implicitlyPriced(), 2, 3);
     layer.getTollRoads().remove(first);
     layer.getLayerModifier().recreateManagedIdEntities();
     assertEquals(0, second.getId());

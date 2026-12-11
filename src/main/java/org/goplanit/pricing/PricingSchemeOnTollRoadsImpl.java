@@ -14,7 +14,7 @@ import org.goplanit.utils.id.IdGroupingToken;
 import org.goplanit.utils.mode.Mode;
 import org.goplanit.utils.network.layer.MacroscopicNetworkLayer;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegment;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.network.layer.macroscopic.tollroad.TollRoad;
 import org.goplanit.utils.network.layer.physical.LinkSegment;
 import org.goplanit.utils.network.layers.MacroscopicNetworkLayers;
@@ -92,12 +92,12 @@ public abstract class PricingSchemeOnTollRoadsImpl<P extends PriceRule<P>> exten
         .count();
     problems.addIf(differentPricedModes > 1, PricingProblemKind.TOLL_ROADS_PRICE_DIFFERENT_MODES, "", "",
         "toll roads " + ExternalIdAbleUtils.toIdsAsString(tollRoads));
-    var pricedModeSelection = getPricedModeSelection();
-    var notPriced = pricedModeSelection.findPricedOrExemptedModesNotIn(findModesPricedByTollRoads());
-    problems.addIf(!notPriced.isEmpty() && !pricedModeSelection.getPricedModes().isEmpty(),
+    var pricedModeInfo = getPricedModeInfo();
+    var notPriced = pricedModeInfo.findPricedOrExemptedModesNotIn(findModesPricedByTollRoads());
+    problems.addIf(!notPriced.isEmpty() && !pricedModeInfo.getPricedModes().isEmpty(),
         PricingProblemKind.MODE_NOT_PRICED_BY_TOLL_ROADS, "", "", "modes " +
         ExternalIdAbleUtils.toIdsAsString(notPriced));
-    problems.addIf(!notPriced.isEmpty() && !pricedModeSelection.getExemptedModes().isEmpty(),
+    problems.addIf(!notPriced.isEmpty() && !pricedModeInfo.getExemptedModes().isEmpty(),
         PricingProblemKind.EXEMPT_MODE_NOT_PRICED_BY_TOLL_ROADS, "", "", "modes " +
         ExternalIdAbleUtils.toIdsAsString(notPriced));
   }
@@ -107,7 +107,7 @@ public abstract class PricingSchemeOnTollRoadsImpl<P extends PriceRule<P>> exten
    *
    * @param groupId contiguous id generation within this group for instances of this class
    * @param name of the scheme, null for none
-   * @param pricedModeSelection the modes charged, as given
+   * @param pricedModeInfo the modes charged, as given
    * @param layers of the network the scheme charges on
    * @param tollRoads charged on, priced as one
    * @param pricing what the scheme charges
@@ -115,11 +115,11 @@ public abstract class PricingSchemeOnTollRoadsImpl<P extends PriceRule<P>> exten
   protected PricingSchemeOnTollRoadsImpl(
       IdGroupingToken groupId,
       String name,
-      PricedModeSelection pricedModeSelection,
+      PricedModeInfo pricedModeInfo,
       MacroscopicNetworkLayers layers,
       Collection<? extends TollRoad> tollRoads,
       SchemePricing<P> pricing) {
-    super(groupId, name, pricedModeSelection, layers, pricing);
+    super(groupId, name, pricedModeInfo, layers, pricing);
     this.tollRoads = new ArrayList<>(tollRoads);
   }
 
@@ -137,13 +137,13 @@ public abstract class PricingSchemeOnTollRoadsImpl<P extends PriceRule<P>> exten
   /**
    * {@inheritDoc}
    * <p>
-   * Its priced mode selection picks from the modes its toll roads price; a selection naming none charges them all.
+   * Its priced mode info picks from the modes its toll roads price; one naming no mode charges them all.
    * </p>
    */
   @Override
   public Set<Mode> getChargedModes() {
     return Collections.unmodifiableSet(
-        getPricedModeSelection().findPricedModesIn(findModesPricedByTollRoads(), mode -> true));
+        getPricedModeInfo().findPricedModesIn(findModesPricedByTollRoads(), mode -> true));
   }
 
   /**

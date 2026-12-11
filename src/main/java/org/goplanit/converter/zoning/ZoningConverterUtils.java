@@ -4,6 +4,7 @@ import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -927,6 +928,70 @@ public class ZoningConverterUtils {
         accessLinkSegments.removeAll(toBeRemovedAccessLinkSegments);
       }
       /* else  keep the access link segments so far */
+    }
+    return accessLinkSegments;
+  }
+
+  /**
+   * Find the access entry link segments for a waiting area at a node, over every link at the node the given test
+   * accepts: per link those of {@link #findAccessEntryLinkSegmentsForWaitingArea(String, Geometry, MacroscopicLink,
+   * String, Node, Mode, String, boolean, Function, Function, PlanitJtsCrsUtils)}, with the link's external id as its
+   * source id, gathered into one collection
+   * <p>
+   * Why: a connectoid at a node is reached from every link entering the node, not only the link its location was found
+   * on. For example, a stop beside the middle of a link breaks the link there, and both halves enter the new node.
+   * </p>
+   *
+   * @param waitingAreaSourceId these link segments pertain to
+   * @param waitingAreaGeometry these link segments pertain to
+   * @param node the access node
+   * @param isEligibleAccessLink test of whether a link at the node may give access link segments at all
+   * @param accessMode eligible access mode
+   * @param countryName we are considering from which we will extract whether it is a left or right hand drive country
+   * @param mustAvoidCrossingTraffic flag indicating if cross traffic should be avoided for the access link segments
+   *                                 that are deemed eligible
+   * @param getOverwrittenAccessLinkSourceIdForWaitingAreaSourceId mapping from waiting area source id to nominated
+   *                                                               access link source id, may be null
+   * @param getOverwrittenWaitingAreaSourceId function that provides the overwritten waiting area source id for a
+   *                                          given access node, may be null
+   * @param geoUtils to use
+   * @return the access entry link segments found, null when there are none
+   */
+  public static Collection<LinkSegment> findAccessEntryLinkSegmentsForWaitingAreaAtNode(
+      String waitingAreaSourceId,
+      Geometry waitingAreaGeometry,
+      Node node,
+      Predicate<MacroscopicLink> isEligibleAccessLink,
+      Mode accessMode,
+      String countryName,
+      boolean mustAvoidCrossingTraffic,
+      Function<String,String> getOverwrittenAccessLinkSourceIdForWaitingAreaSourceId,
+      Function<Node,String> getOverwrittenWaitingAreaSourceId,
+      PlanitJtsCrsUtils geoUtils) {
+    Collection<LinkSegment> accessLinkSegments = null;
+    for(MacroscopicLink link : node.<MacroscopicLink>getLinks()) {
+      if(!isEligibleAccessLink.test(link)) {
+        continue;
+      }
+      var linkAccessLinkSegments = findAccessEntryLinkSegmentsForWaitingArea(
+          waitingAreaSourceId,
+          waitingAreaGeometry,
+          link,
+          link.getExternalId(),
+          node,
+          accessMode,
+          countryName,
+          mustAvoidCrossingTraffic,
+          getOverwrittenAccessLinkSourceIdForWaitingAreaSourceId,
+          getOverwrittenWaitingAreaSourceId,
+          geoUtils);
+      if(linkAccessLinkSegments != null && !linkAccessLinkSegments.isEmpty()) {
+        if(accessLinkSegments == null) {
+          accessLinkSegments = linkAccessLinkSegments;
+        }else {
+          accessLinkSegments.addAll(linkAccessLinkSegments);
+        }
+      }
     }
     return accessLinkSegments;
   }

@@ -12,7 +12,7 @@ import org.goplanit.utils.geo.PlanitJtsCrsUtils;
 import org.goplanit.utils.id.IdGroupingToken;
 import org.goplanit.utils.mode.PredefinedModeType;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLink;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.network.layer.macroscopic.tollroad.TollRoad;
 import org.goplanit.utils.pricing.ModePricingSchemeLinkSegmentCoverage;
 import org.goplanit.utils.pricing.PricingPeriod;
@@ -83,8 +83,8 @@ public class PricingFollowsNetworkChangesTest extends LayerTestBase {
     AccessGroupPropertiesFactory.createOnLinkSegmentType(road, 50, List.of(car));
     layer.getLinkSegments().forEach(linkSegment -> linkSegment.setLinkSegmentType(road));
     var tollRoads = layer.getTollRoads().getFactory();
-    this.road = tollRoads.registerNew(List.of(segment(0, 2), segment(2, 3)), PricedModeSelection.unspecified());
-    other = tollRoads.registerNew(List.of(segment(3, 4)), PricedModeSelection.unspecified());
+    this.road = tollRoads.registerNew(List.of(segment(0, 2), segment(2, 3)), PricedModeInfo.implicitlyPriced());
+    other = tollRoads.registerNew(List.of(segment(3, 4)), PricedModeInfo.implicitlyPriced());
     pricing = new NetworkPricing(IdGroupingToken.collectGlobalToken(), network);
   }
 
@@ -94,7 +94,7 @@ public class PricingFollowsNetworkChangesTest extends LayerTestBase {
    */
   @Test
   public void breakALinkInACordon() {
-    var cordon = pricing.getLocationSchemes().getFactory().registerNew("cordon", PricedModeSelection.unspecified(),
+    var cordon = pricing.getLocationSchemes().getFactory().registerNew("cordon", PricedModeInfo.implicitlyPriced(),
         List.of(road), List.of(), startOf(5.0)).first();
 
     breakAtNodeOne();
@@ -114,7 +114,7 @@ public class PricingFollowsNetworkChangesTest extends LayerTestBase {
     var section = pricing.getSections().getFactory().registerNew(List.of(segment(0, 2)), List.of());
     var schemePricing =
         baseOf(new StartWithPerKmPriceRuleImpl(1.0, null, List.of(new SectionPriceRuleImpl(section, 3.0, null))));
-    var scheme = pricing.getLocationSchemes().getFactory().registerNew("road", PricedModeSelection.unspecified(),
+    var scheme = pricing.getLocationSchemes().getFactory().registerNew("road", PricedModeInfo.implicitlyPriced(),
         List.of(road), List.of(section), schemePricing).first();
 
     breakAtNodeOne();
@@ -131,7 +131,7 @@ public class PricingFollowsNetworkChangesTest extends LayerTestBase {
     var south = pricing.getGates().getFactory().registerNew(List.of(segment(0, 2)), List.of());
     var north = pricing.getGates().getFactory().registerNew(List.of(), List.of(segment(2, 3)));
     var pairs = gatePairsOf(new GateFromToAmountImpl(south, north, 2.0));
-    var scheme = pricing.getEntryExitSchemes().getFactory().registerNew("road", PricedModeSelection.unspecified(),
+    var scheme = pricing.getEntryExitSchemes().getFactory().registerNew("road", PricedModeInfo.implicitlyPriced(),
         List.of(road), List.of(south, north), pairs);
     assertTrue(scheme.second().isEmpty());
 
@@ -147,7 +147,7 @@ public class PricingFollowsNetworkChangesTest extends LayerTestBase {
    */
   @Test
   public void tollRoadRemoved() {
-    var scheme = pricing.getLocationSchemes().getFactory().registerNew("other", PricedModeSelection.unspecified(),
+    var scheme = pricing.getLocationSchemes().getFactory().registerNew("other", PricedModeInfo.implicitlyPriced(),
         List.of(other), List.of(), startOf(1.0)).first();
     var listener = new RemovalListener();
     pricing.getModifier().addListener(listener);
@@ -165,7 +165,7 @@ public class PricingFollowsNetworkChangesTest extends LayerTestBase {
    * removed") */
   @Test
   public void oneOfTwoTollRoadsRemoved() {
-    var scheme = pricing.getLocationSchemes().getFactory().registerNew("both", PricedModeSelection.unspecified(),
+    var scheme = pricing.getLocationSchemes().getFactory().registerNew("both", PricedModeInfo.implicitlyPriced(),
         List.of(road, other), List.of(), startOf(1.0)).first();
 
     layer.getLayerModifier().removeEdgeSegment(segment(3, 4));
@@ -180,7 +180,7 @@ public class PricingFollowsNetworkChangesTest extends LayerTestBase {
   public void listedLinkSegmentRemoved() {
     var coverage = new ModePricingSchemeLinkSegmentCoverage();
     coverage.includeLinkSegments(List.of(segment(2, 3), segment(3, 4)));
-    var scheme = pricing.getModeSchemes().getFactory().registerNew("cars", PricedModeSelection.unspecified(),
+    var scheme = pricing.getModeSchemes().getFactory().registerNew("cars", PricedModeInfo.implicitlyPriced(),
         coverage, List.of(), startOf(1.0)).first();
     var kept = segment(3, 4);
 
@@ -196,7 +196,7 @@ public class PricingFollowsNetworkChangesTest extends LayerTestBase {
   public void breakAListedLinkSegment() {
     var coverage = new ModePricingSchemeLinkSegmentCoverage();
     coverage.includeLinkSegments(List.of(segment(0, 2)));
-    var scheme = pricing.getModeSchemes().getFactory().registerNew("cars", PricedModeSelection.unspecified(),
+    var scheme = pricing.getModeSchemes().getFactory().registerNew("cars", PricedModeInfo.implicitlyPriced(),
         coverage, List.of(), startOf(1.0)).first();
 
     breakAtNodeOne();
@@ -215,7 +215,7 @@ public class PricingFollowsNetworkChangesTest extends LayerTestBase {
   public void lastIncludedLinkSegmentRemoved() {
     var coverage = new ModePricingSchemeLinkSegmentCoverage();
     coverage.includeLinkSegments(List.of(segment(2, 3)));
-    var scheme = pricing.getModeSchemes().getFactory().registerNew("cars", PricedModeSelection.unspecified(),
+    var scheme = pricing.getModeSchemes().getFactory().registerNew("cars", PricedModeInfo.implicitlyPriced(),
         coverage, List.of(), startOf(1.0)).first();
     var listener = new RemovalListener();
     pricing.getModifier().addListener(listener);
@@ -235,7 +235,7 @@ public class PricingFollowsNetworkChangesTest extends LayerTestBase {
     var coverage = new ModePricingSchemeLinkSegmentCoverage();
     coverage.includeLinkSegmentTypes(List.of(segment(3, 4).getLinkSegmentType()));
     coverage.includeLinkSegments(List.of(segment(2, 3)));
-    var scheme = pricing.getModeSchemes().getFactory().registerNew("cars", PricedModeSelection.unspecified(),
+    var scheme = pricing.getModeSchemes().getFactory().registerNew("cars", PricedModeInfo.implicitlyPriced(),
         coverage, List.of(), startOf(1.0)).first();
 
     assertEquals(0, LogRecorder.countWarnings(UpdatePricingOnNetworkChangeHandler.class,
@@ -257,7 +257,7 @@ public class PricingFollowsNetworkChangesTest extends LayerTestBase {
     var section = pricing.getSections().getFactory().registerNew(List.of(segment(2, 3)), List.of(closed));
     var coverage = new ModePricingSchemeLinkSegmentCoverage();
     coverage.includeLinkSegmentTypes(List.of(roadType, closed));
-    var scheme = pricing.getModeSchemes().getFactory().registerNew("cars", PricedModeSelection.unspecified(),
+    var scheme = pricing.getModeSchemes().getFactory().registerNew("cars", PricedModeInfo.implicitlyPriced(),
         coverage, List.of(section), startOf(1.0)).first();
 
     layer.getLayerModifier().removeInfrastructureWithoutModeAccess();
@@ -280,7 +280,7 @@ public class PricingFollowsNetworkChangesTest extends LayerTestBase {
     var schemePricing = baseOf(new StartWithPerKmPriceRuleImpl(1.0, null, List.of(new SectionPriceRuleImpl(first, 2.0,
         null),
         new SectionPriceRuleImpl(second, 3.0, null))));
-    var scheme = pricing.getLocationSchemes().getFactory().registerNew("road", PricedModeSelection.unspecified(),
+    var scheme = pricing.getLocationSchemes().getFactory().registerNew("road", PricedModeInfo.implicitlyPriced(),
         List.of(road), List.of(first, second), schemePricing).first();
 
     assertEquals(1, LogRecorder.countWarnings(UpdatePricingOnNetworkChangeHandler.class,
@@ -298,14 +298,14 @@ public class PricingFollowsNetworkChangesTest extends LayerTestBase {
    */
   @Test
   public void capLeftWithoutItsScheme() {
-    var removed = pricing.getLocationSchemes().getFactory().registerNew("other", PricedModeSelection.unspecified(),
+    var removed = pricing.getLocationSchemes().getFactory().registerNew("other", PricedModeInfo.implicitlyPriced(),
         List.of(other), List.of(), startOf(1.0)).first();
-    var kept = pricing.getLocationSchemes().getFactory().registerNew("road", PricedModeSelection.unspecified(),
+    var kept = pricing.getLocationSchemes().getFactory().registerNew("road", PricedModeInfo.implicitlyPriced(),
         List.of(road), List.of(), startOf(1.0)).first();
     var alone = pricing.getCaps().getFactory().registerNew(List.of(removed), 10.0, null, PricingPeriod.DAY,
-        PricedModeSelection.unspecified());
+        PricedModeInfo.implicitlyPriced());
     var shared = pricing.getCaps().getFactory().registerNew(List.of(removed, kept), 20.0, null, PricingPeriod.WEEK,
-        PricedModeSelection.unspecified());
+        PricedModeInfo.implicitlyPriced());
 
     layer.getLayerModifier().removeEdgeSegment(segment(3, 4));
 

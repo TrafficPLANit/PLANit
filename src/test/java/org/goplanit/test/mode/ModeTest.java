@@ -12,7 +12,7 @@ import org.goplanit.utils.mode.PredefinedModeType;
 import org.goplanit.utils.mode.TrackModeType;
 import org.goplanit.utils.mode.UseOfModeType;
 import org.goplanit.utils.mode.VehicularModeType;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -181,9 +181,9 @@ public class ModeTest {
         PredefinedModeType.RIDE_SHARE);
     for (var modeType : PredefinedModeType.getPredefinedModeTypesWithout(PredefinedModeType.CUSTOM)) {
       var mode = network.getModes().getFactory().registerNew(modeType);
-      assertEquals(pricedByDefault.contains(modeType), PricedModeSelection.isPricedByDefault(mode), modeType.name());
+      assertEquals(pricedByDefault.contains(modeType), PricedModeInfo.isPricedByDefault(mode), modeType.name());
     }
-    assertFalse(PricedModeSelection.isPricedByDefault(
+    assertFalse(PricedModeInfo.isPricedByDefault(
         ModeTestUtils.registerAmbulance(network.getModes().getFactory())));
   }
 
@@ -193,7 +193,7 @@ public class ModeTest {
    * candidates lack are found, so they can be dropped or reported: car named on a road only heavy goods may pay on
    */
   @Test
-  public void pricedModeSelectionResolvesAgainstTheCandidates() {
+  public void pricedModeInfoResolvesAgainstTheCandidates() {
     var factory = network.getModes().getFactory();
     var car = factory.registerNew(PredefinedModeType.CAR);
     var heavyGoods = factory.registerNew(PredefinedModeType.HEAVY_GOODS_VEHICLE);
@@ -201,19 +201,19 @@ public class ModeTest {
     var bus = factory.registerNew(PredefinedModeType.BUS);
     List<Mode> candidates = List.of(car, heavyGoods, motorBike, bus);
 
-    var unspecified = PricedModeSelection.unspecified();
-    assertTrue(unspecified.isUnspecified());
-    assertEquals(Set.of(car, heavyGoods, motorBike), unspecified.findPricedModesIn(candidates,
-        PricedModeSelection::isPricedByDefault));
-    assertTrue(unspecified.findPricedOrExemptedModesNotIn(candidates).isEmpty());
+    var implicitlyPriced = PricedModeInfo.implicitlyPriced();
+    assertTrue(implicitlyPriced.isImplicitlyPriced());
+    assertEquals(Set.of(car, heavyGoods, motorBike), implicitlyPriced.findPricedModesIn(candidates,
+        PricedModeInfo::isPricedByDefault));
+    assertTrue(implicitlyPriced.findPricedOrExemptedModesNotIn(candidates).isEmpty());
 
-    var named = PricedModeSelection.named(List.of(heavyGoods));
-    assertEquals(Set.of(heavyGoods), named.findPricedModesIn(candidates, PricedModeSelection::isPricedByDefault));
-    var exempting = PricedModeSelection.exempting(List.of(motorBike));
+    var named = PricedModeInfo.named(List.of(heavyGoods));
+    assertEquals(Set.of(heavyGoods), named.findPricedModesIn(candidates, PricedModeInfo::isPricedByDefault));
+    var exempting = PricedModeInfo.exempting(List.of(motorBike));
     assertEquals(Set.of(car, heavyGoods), exempting.findPricedModesIn(candidates,
-        PricedModeSelection::isPricedByDefault));
+        PricedModeInfo::isPricedByDefault));
 
-    var carAndHeavyGoods = PricedModeSelection.named(List.of(car, heavyGoods));
+    var carAndHeavyGoods = PricedModeInfo.named(List.of(car, heavyGoods));
     assertEquals(Set.of(heavyGoods), carAndHeavyGoods.findPricedModesIn(List.of(heavyGoods), mode -> true));
     assertEquals(Set.of(car), carAndHeavyGoods.findPricedOrExemptedModesNotIn(List.of(heavyGoods)));
     assertEquals(Set.of(motorBike), exempting.findPricedOrExemptedModesNotIn(List.of(car, heavyGoods)));

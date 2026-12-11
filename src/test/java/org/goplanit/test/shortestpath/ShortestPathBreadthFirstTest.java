@@ -1,7 +1,9 @@
 package org.goplanit.test.shortestpath;
 
+import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.goplanit.algorithms.shortest.ShortestPathBreadthFirst;
 import org.goplanit.network.MacroscopicNetwork;
@@ -9,11 +11,13 @@ import org.goplanit.network.layer.macroscopic.AccessGroupPropertiesFactory;
 import org.goplanit.test.LayerTestBase;
 import org.goplanit.utils.graph.Edge;
 import org.goplanit.utils.id.IdGroupingToken;
+import org.goplanit.utils.misc.IterableUtils;
 import org.goplanit.utils.mode.Mode;
 import org.goplanit.utils.mode.PredefinedModeType;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegment;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegmentType;
 import org.goplanit.utils.network.layer.physical.Node;
+import org.goplanit.utils.path.SimpleDirectedPathFactoryImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.goplanit.algorithms.shortest.ShortestPathBreadthFirstUtils;
@@ -46,6 +50,23 @@ public class ShortestPathBreadthFirstTest extends LayerTestBase {
   /** a two-way road between a and b of the given length */
   private void twoWayRoad(int a, int b, double lengthKm) {
     twoWay(a, b, road).setLengthKm(lengthKm);
+  }
+
+  /**
+   * A one-way block 0-&gt;1-&gt;2-&gt;3-&gt;0 of 100 m sides with a two-way road 0-4 of 25 m off it, see
+   * {@link #connectionGoesRoundTheBlock()}
+   */
+  private void createOneWayBlockWithTwoWayRoadOff() {
+    node(0, 100);
+    node(100, 100);
+    node(100, 200);
+    node(0, 200);
+    node(0, 75);
+    oneWayRoad(0, 1, 0.1);
+    oneWayRoad(1, 2, 0.1);
+    oneWayRoad(2, 3, 0.1);
+    oneWayRoad(3, 0, 0.1);
+    twoWayRoad(0, 4, 0.025);
   }
 
   @BeforeEach
@@ -298,16 +319,7 @@ public class ShortestPathBreadthFirstTest extends LayerTestBase {
    */
   @Test
   public void connectionGoesRoundTheBlock() {
-    node(0, 100);
-    node(100, 100);
-    node(100, 200);
-    node(0, 200);
-    node(0, 75);
-    oneWayRoad(0, 1, 0.1);
-    oneWayRoad(1, 2, 0.1);
-    oneWayRoad(2, 3, 0.1);
-    oneWayRoad(3, 0, 0.1);
-    twoWayRoad(0, 4, 0.025);
+    createOneWayBlockWithTwoWayRoadOff();
 
     var connection = ShortestPathBreadthFirstUtils.findShortestConnectionForMode(
         segment(4, 0), segment(0, 4), bus, Double.POSITIVE_INFINITY);
@@ -366,6 +378,69 @@ public class ShortestPathBreadthFirstTest extends LayerTestBase {
 
     assertNull(ShortestPathBreadthFirstUtils.findShortestConnectionForMode(
         segment(1, 0), segment(0, 1), bus, Double.POSITIVE_INFINITY));
+  }
+
+  // REPLACED BY THE SHORTEST CONNECTION WHEN CLOSER TO THE TARGET
+
+  /**
+   * In the block of {@link #connectionGoesRoundTheBlock()}, the path turning back at node 0 is 0-&gt;4 alone, 25 m,
+   * and the connection round the block 425 m. With a target of 400 m the connection is 25 m off and the path 375 m, so
+   * the connection replaces the path
+   */
+  @Test
+  public void connectionCloserToTargetReplacesPath() {
+    createOneWayBlockWithTwoWayRoadOff();
+    var path = new SimpleDirectedPathFactoryImpl().createNew(new ArrayDeque<>(List.of(segment(0, 4))));
+
+    var kept = ShortestPathBreadthFirstUtils.replaceByShortestConnectionForModeIfCloserToTarget(
+        path, segment(4, 0), segment(0, 4), bus, 400.0);
+
+    assertEquals(List.of(segment(0, 1), segment(1, 2), segment(2, 3), segment(3, 0), segment(0, 4)),
+        IterableUtils.asStream(kept).collect(Collectors.toList()));
+  }
+
+  /**
+   * With a target of 230 m the connection is 195 m off and the path 205 m, so the connection replaces the path; with
+   * 220 m the path is 195 m off and stays, the search going no further than 415 m; with 30 m the path is 5 m off
+   */
+  @Test
+  public void pathStaysUnlessConnectionIsCloserToTarget() {
+    createOneWayBlockWithTwoWayRoadOff();
+    var path = new SimpleDirectedPathFactoryImpl().createNew(new ArrayDeque<>(List.of(segment(0, 4))));
+
+    assertNotSame(path, ShortestPathBreadthFirstUtils.replaceByShortestConnectionForModeIfCloserToTarget(
+        path, segment(4, 0), segment(0, 4), bus, 230.0));
+    assertSame(path, ShortestPathBreadthFirstUtils.replaceByShortestConnectionForModeIfCloserToTarget(
+        path, segment(4, 0), segment(0, 4), bus, 220.0));
+    assertSame(path, ShortestPathBreadthFirstUtils.replaceByShortestConnectionForModeIfCloserToTarget(
+        path, segment(4, 0), segment(0, 4), bus, 30.0));
+  }
+
+  /**
+   * Without a target the connection round the block replaces the path
+   */
+  @Test
+  public void withoutTargetAnyConnectionReplacesPath() {
+    createOneWayBlockWithTwoWayRoadOff();
+    var path = new SimpleDirectedPathFactoryImpl().createNew(new ArrayDeque<>(List.of(segment(0, 4))));
+
+    assertNotSame(path, ShortestPathBreadthFirstUtils.replaceByShortestConnectionForModeIfCloserToTarget(
+        path, segment(4, 0), segment(0, 4), bus, null));
+  }
+
+  /**
+   * From a dead end there is no connection, see {@link #connectionFromDeadEndGivesNone()}, so even without a target the
+   * path stays
+   */
+  @Test
+  public void pathFromDeadEndStaysWithoutTarget() {
+    node(0, 100);
+    node(0, 75);
+    twoWayRoad(0, 1, 0.025);
+    var path = new SimpleDirectedPathFactoryImpl().createNew(new ArrayDeque<>(List.of(segment(0, 1))));
+
+    assertSame(path, ShortestPathBreadthFirstUtils.replaceByShortestConnectionForModeIfCloserToTarget(
+        path, segment(1, 0), segment(0, 1), bus, null));
   }
 
   /**

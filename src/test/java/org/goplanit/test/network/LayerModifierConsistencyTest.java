@@ -47,7 +47,7 @@ import org.goplanit.utils.network.layer.macroscopic.intersection.NonSpatialInter
 import org.goplanit.utils.network.layer.macroscopic.intersection.SpatialIntersection;
 import org.goplanit.utils.network.layer.macroscopic.intersection.modifier.event.IntersectionModificationEvent;
 import org.goplanit.utils.network.layer.macroscopic.intersection.modifier.event.IntersectionModifierListener;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.network.layer.macroscopic.tollroad.modifier.event.TollRoadModificationEvent;
 import org.goplanit.utils.network.layer.macroscopic.tollroad.modifier.event.TollRoadModifierListener;
 import org.goplanit.utils.network.layer.modifier.event.LinkSegmentTypeModificationEvent;
@@ -763,7 +763,7 @@ public class LayerModifierConsistencyTest extends LayerTestBase {
     createNodesOnLine(3);
     var link = breakableTwoWay(0, 2);
     var tollRoad = layer.getTollRoads().getFactory().registerNew(
-        List.of(segment(0, 2)), PricedModeSelection.unspecified());
+        List.of(segment(0, 2)), PricedModeInfo.implicitlyPriced());
 
     breakAt(link, 1);
 
@@ -787,9 +787,9 @@ public class LayerModifierConsistencyTest extends LayerTestBase {
     oneWay(1, 2);
     var lastLink = oneWay(2, 3);
     var tollRoads = layer.getTollRoads();
-    var first = tollRoads.getFactory().registerNew(List.of(segment(0, 1)), PricedModeSelection.unspecified());
+    var first = tollRoads.getFactory().registerNew(List.of(segment(0, 1)), PricedModeInfo.implicitlyPriced());
     var second = tollRoads.getFactory().registerNew(
-        List.of(segment(1, 2), segment(2, 3)), PricedModeSelection.unspecified());
+        List.of(segment(1, 2), segment(2, 3)), PricedModeInfo.implicitlyPriced());
     var listener = new OutsideTollRoadListener(RemoveTollRoadEvent.EVENT_TYPE);
     layer.getLayerModifier().addListener(listener);
 
@@ -816,8 +816,8 @@ public class LayerModifierConsistencyTest extends LayerTestBase {
     oneWay(0, 1);
     oneWay(1, 2);
     var tollRoads = layer.getTollRoads();
-    var first = tollRoads.getFactory().registerNew(List.of(segment(0, 1)), PricedModeSelection.unspecified());
-    var second = tollRoads.getFactory().registerNew(List.of(segment(1, 2)), PricedModeSelection.unspecified());
+    var first = tollRoads.getFactory().registerNew(List.of(segment(0, 1)), PricedModeInfo.implicitlyPriced());
+    var second = tollRoads.getFactory().registerNew(List.of(segment(1, 2)), PricedModeInfo.implicitlyPriced());
     second.setXmlId("m4");
     second.setName("M4");
     second.setExternalId("way 7");
@@ -837,7 +837,7 @@ public class LayerModifierConsistencyTest extends LayerTestBase {
     createNodes(2);
     oneWay(0, 1);
     var tollRoad = layer.getTollRoads().getFactory().registerNew(
-        List.of(segment(0, 1)), PricedModeSelection.unspecified());
+        List.of(segment(0, 1)), PricedModeInfo.implicitlyPriced());
     var listener = new OutsideTollRoadListener(RemoveTollRoadEvent.EVENT_TYPE);
     layer.getLayerModifier().addListener(listener);
     layer.getLayerModifier().removeAllNonInternalListeners();
@@ -1403,7 +1403,7 @@ public class LayerModifierConsistencyTest extends LayerTestBase {
     createNodes(2);
     oneWay(0, 1);
     var tollRoad = layer.getTollRoads().getFactory().registerNew(
-        List.of(segment(0, 1)), PricedModeSelection.unspecified());
+        List.of(segment(0, 1)), PricedModeInfo.implicitlyPriced());
     var listener = new OutsideTollRoadListener(RemoveEdgeSegmentEvent.EVENT_TYPE, RemoveIntersectionEvent.EVENT_TYPE,
         ChangeLinkSegmentTypeEvent.EVENT_TYPE, RemoveTollRoadEvent.EVENT_TYPE);
     layer.getLayerModifier().addListener(listener);

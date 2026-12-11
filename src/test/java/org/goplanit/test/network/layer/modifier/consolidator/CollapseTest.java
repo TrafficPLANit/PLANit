@@ -28,7 +28,7 @@ import org.goplanit.utils.network.layer.macroscopic.intersection.IntersectionTyp
 import org.goplanit.utils.network.layer.macroscopic.intersection.SpatialIntersection;
 import org.goplanit.utils.network.layer.macroscopic.intersection.modifier.event.IntersectionModificationEvent;
 import org.goplanit.utils.network.layer.macroscopic.intersection.modifier.event.IntersectionModifierListener;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.network.layer.modifier.consolidator.IntersectionCollapseModifierResult;
 import org.goplanit.utils.network.layer.modifier.consolidator.IntersectionConsolidationModifierResult;
 import org.goplanit.utils.network.layer.modifier.consolidator.IntersectionCollapserSettings;
@@ -570,7 +570,7 @@ public class CollapseTest extends IntersectionConsolidationTestBase {
     var west = segment(10, C);
     var east = segment(D, 11);
     var tollRoad = layer.getTollRoads().getFactory().registerNew(
-        List.of(west, segment(C, D), east), PricedModeSelection.unspecified());
+        List.of(west, segment(C, D), east), PricedModeInfo.implicitlyPriced());
 
     consolidateThenCollapse(List.of(car, pedestrian));
 

@@ -9,7 +9,7 @@ import org.goplanit.utils.id.IdGroupingToken;
 import org.goplanit.utils.mode.Mode;
 import org.goplanit.utils.mode.PredefinedModeType;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegmentType;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.network.layer.macroscopic.tollroad.TollRoad;
 import org.junit.jupiter.api.BeforeEach;
 
@@ -54,7 +54,7 @@ public abstract class NetworkPricingTestBase extends LayerTestBase {
    */
   protected TollRoad truckOnlyTollRoad() {
     return layer.getTollRoads().getFactory().registerNew(List.of(segment(4, 8)),
-        PricedModeSelection.named(List.of(heavyGoods)));
+        PricedModeInfo.named(List.of(heavyGoods)));
   }
 
   @BeforeEach
@@ -88,8 +88,8 @@ public abstract class NetworkPricingTestBase extends LayerTestBase {
     link(1, 6, primary, null);
 
     var tollRoads = layer.getTollRoads().getFactory();
-    m4 = tollRoads.registerNew(List.of(segment(0, 1), segment(1, 2)), PricedModeSelection.unspecified());
-    m8 = tollRoads.registerNew(List.of(segment(2, 3), segment(3, 4)), PricedModeSelection.unspecified());
+    m4 = tollRoads.registerNew(List.of(segment(0, 1), segment(1, 2)), PricedModeInfo.implicitlyPriced());
+    m8 = tollRoads.registerNew(List.of(segment(2, 3), segment(3, 4)), PricedModeInfo.implicitlyPriced());
 
     pricing = new NetworkPricing(IdGroupingToken.collectGlobalToken(), network);
   }

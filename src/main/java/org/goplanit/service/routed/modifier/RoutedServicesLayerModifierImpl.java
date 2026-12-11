@@ -728,12 +728,10 @@ public class RoutedServicesLayerModifierImpl extends EventProducerImpl implement
      modes, services, trips schedules for which each has a container we should only reset it once, otherwise it
       is no longer unique across those containers when recreating the ids */
     boolean doIdReset = true;
-    for(var routedModeServices : routedServicesLayer) {
-      for (var entry : routedModeServices) {
-        for( var sbt : entry.getTripInfo().getScheduleBasedTrips()) {
-          sbt.getDepartures().recreateIds(doIdReset);
-          doIdReset = false;
-        }
+    for (var entry : routedServicesLayer.streamServices().collect(Collectors.toList())) {
+      for( var sbt : entry.getTripInfo().getScheduleBasedTrips()) {
+        sbt.getDepartures().recreateIds(doIdReset);
+        doIdReset = false;
       }
     }
 
@@ -751,18 +749,16 @@ public class RoutedServicesLayerModifierImpl extends EventProducerImpl implement
      services for which each has a container we should only reset it once, otherwise it is no longer unique
       across those containers when recreating the ids */
     boolean doIdReset = true;
-    for(var routedModeServices : routedServicesLayer) {
-      for (var entry : routedModeServices) {
-        if(entry.getTripInfo().getScheduleBasedTrips().getFactory().getIdGroupingToken() !=
-            entry.getTripInfo().getFrequencyBasedTrips().getFactory().getIdGroupingToken()){
-          throw new PlanItRunTimeException("Expectation in updating ids is that all trips" +
-              " (frequency and scheduled) use same id token, this was found to not be the case," +
-              " please adjust implementation");
-        }
-        entry.getTripInfo().getScheduleBasedTrips().recreateIds(doIdReset);
-        doIdReset = false;
-        entry.getTripInfo().getFrequencyBasedTrips().recreateIds(doIdReset);
+    for (var entry : routedServicesLayer.streamServices().collect(Collectors.toList())) {
+      if(entry.getTripInfo().getScheduleBasedTrips().getFactory().getIdGroupingToken() !=
+          entry.getTripInfo().getFrequencyBasedTrips().getFactory().getIdGroupingToken()){
+        throw new PlanItRunTimeException("Expectation in updating ids is that all trips" +
+            " (frequency and scheduled) use same id token, this was found to not be the case," +
+            " please adjust implementation");
       }
+      entry.getTripInfo().getScheduleBasedTrips().recreateIds(doIdReset);
+      doIdReset = false;
+      entry.getTripInfo().getFrequencyBasedTrips().recreateIds(doIdReset);
     }
 
     fireEvent(new ModifiedRoutedTripIdsEvent(this, routedServicesLayer));

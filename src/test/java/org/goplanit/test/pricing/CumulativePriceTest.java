@@ -10,7 +10,7 @@ import org.goplanit.pricing.PricingTimeBandImpl;
 import org.goplanit.pricing.SectionPriceRuleImpl;
 import org.goplanit.pricing.StartWithPerKmPriceRuleImpl;
 import org.goplanit.pricing.StartWithPerKmSchemePricingImpl;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.pricing.LocationPricingScheme;
 import org.goplanit.utils.pricing.ModesMinimumPrice;
 import org.goplanit.utils.pricing.PricingDistanceBand;
@@ -59,7 +59,7 @@ public class CumulativePriceTest extends NetworkPricingTestBase {
       List<PricingTimeBand<StartWithPerKmPriceRule>> timeBands,
       List<PricingDistanceBand> distanceBands,
       List<ModesMinimumPrice> minimums) {
-    return pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeSelection.unspecified(), List.of(m4),
+    return pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(), List.of(m4),
         List.of(), new StartWithPerKmSchemePricingImpl(basePriceRule, List.of(), timeBands, distanceBands, minimums))
         .first();
   }
@@ -71,7 +71,7 @@ public class CumulativePriceTest extends NetworkPricingTestBase {
   @Test
   public void minimumLiftsAShortUse() {
     var scheme = schemeOnM4(new StartWithPerKmPriceRuleImpl(0.50, 0.45, List.of()), List.of(), List.of(),
-        List.of(new ModesMinimumPriceImpl(2.00, PricedModeSelection.unspecified())));
+        List.of(new ModesMinimumPriceImpl(2.00, PricedModeInfo.implicitlyPriced())));
 
     assertEquals(2.00, pricing.computeCumulativePrice(scheme, car, MIDDAY, 0, 3, Map.of()), EPSILON);
     assertEquals(5.00, pricing.computeCumulativePrice(scheme, car, MIDDAY, 0, 10, Map.of()), EPSILON);
@@ -82,7 +82,7 @@ public class CumulativePriceTest extends NetworkPricingTestBase {
   public void capPerUse() {
     var scheme = schemeOnM4(new StartWithPerKmPriceRuleImpl(null, 0.45, List.of()), List.of(), List.of(), List.of());
     pricing.getCaps().getFactory().registerNew(List.of(scheme), 5.00, null, PricingPeriod.USE,
-        PricedModeSelection.unspecified());
+        PricedModeInfo.implicitlyPriced());
 
     assertEquals(5.00, pricing.computeCumulativePrice(scheme, car, MIDDAY, 0, 20, Map.of()), EPSILON);
   }
@@ -106,7 +106,7 @@ public class CumulativePriceTest extends NetworkPricingTestBase {
   @Test
   public void startOnceAndASectionsStartPerPass() {
     var section = pricing.getSections().getFactory().registerNew(List.of(segment(1, 2)), List.of());
-    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeSelection.unspecified(),
+    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
         List.of(m4), List.of(section), new StartWithPerKmSchemePricingImpl(new StartWithPerKmPriceRuleImpl(1.00, 0.64,
             List.of(new SectionPriceRuleImpl(section, 0.30, 0.40))), List.of(), List.of(), List.of(),
                 List.of())).first();
@@ -137,7 +137,7 @@ public class CumulativePriceTest extends NetworkPricingTestBase {
   public void freeUseUnderAMinimum() {
     var scheme = schemeOnM4(new StartWithPerKmPriceRuleImpl(null, 0.10, List.of()), List.of(),
         List.of(new PricingDistanceBandImpl(PricingPeriod.DAY, null, 20.0, 0)),
-        List.of(new ModesMinimumPriceImpl(2.00, PricedModeSelection.unspecified())));
+        List.of(new ModesMinimumPriceImpl(2.00, PricedModeInfo.implicitlyPriced())));
 
     assertEquals(0, pricing.computeCumulativePrice(scheme, car, MIDDAY, 0, 3, Map.of()), EPSILON);
   }
@@ -149,9 +149,9 @@ public class CumulativePriceTest extends NetworkPricingTestBase {
   @Test
   public void dayCapNearlyReached() {
     var scheme = schemeOnM4(new StartWithPerKmPriceRuleImpl(3.00, null, List.of()), List.of(), List.of(),
-        List.of(new ModesMinimumPriceImpl(2.00, PricedModeSelection.unspecified())));
+        List.of(new ModesMinimumPriceImpl(2.00, PricedModeInfo.implicitlyPriced())));
     pricing.getCaps().getFactory().registerNew(List.of(scheme), 10.00, null, PricingPeriod.DAY,
-        PricedModeSelection.unspecified());
+        PricedModeInfo.implicitlyPriced());
     var totals = pricing.getCaps().createPriceCapTotals();
     totals.addToTotal(scheme, car, 9.00, true);
 
@@ -166,7 +166,7 @@ public class CumulativePriceTest extends NetworkPricingTestBase {
   public void onceADaySecondUse() {
     var scheme = schemeOnM4(new StartWithPerKmPriceRuleImpl(5.00, null, List.of()), List.of(), List.of(), List.of());
     pricing.getCaps().getFactory().registerNew(List.of(scheme), null, null, PricingPeriod.DAY,
-        PricedModeSelection.unspecified());
+        PricedModeInfo.implicitlyPriced());
     var totals = pricing.getCaps().createPriceCapTotals();
 
     double first = pricing.computeCumulativePrice(scheme, car, MIDDAY, 0, 1, Map.of(), totals);
@@ -186,7 +186,7 @@ public class CumulativePriceTest extends NetworkPricingTestBase {
   public void addedToTotalWithoutCountingAUse() {
     var scheme = schemeOnM4(new StartWithPerKmPriceRuleImpl(5.00, null, List.of()), List.of(), List.of(), List.of());
     var cap = pricing.getCaps().getFactory().registerNew(List.of(scheme), null, null, PricingPeriod.DAY,
-        PricedModeSelection.unspecified());
+        PricedModeInfo.implicitlyPriced());
     var totals = pricing.getCaps().createPriceCapTotals();
     totals.addToTotal(scheme, car, 5.00, false);
 
@@ -200,7 +200,7 @@ public class CumulativePriceTest extends NetworkPricingTestBase {
   public void noTotalsGiven() {
     var scheme = schemeOnM4(new StartWithPerKmPriceRuleImpl(12.00, null, List.of()), List.of(), List.of(), List.of());
     pricing.getCaps().getFactory().registerNew(List.of(scheme), 10.00, null, PricingPeriod.DAY,
-        PricedModeSelection.unspecified());
+        PricedModeInfo.implicitlyPriced());
 
     assertEquals(10.00, pricing.computeCumulativePrice(scheme, car, MIDDAY, 0, 1, Map.of()), EPSILON);
   }
@@ -213,10 +213,10 @@ public class CumulativePriceTest extends NetworkPricingTestBase {
   public void entryExitUse() {
     var south = pricing.getGates().getFactory().registerNew(List.of(segment(2, 3)), List.of());
     var north = pricing.getGates().getFactory().registerNew(List.of(), List.of(segment(3, 4)));
-    var scheme = pricing.getEntryExitSchemes().getFactory().registerNew("m8", PricedModeSelection.unspecified(),
+    var scheme = pricing.getEntryExitSchemes().getFactory().registerNew("m8", PricedModeInfo.implicitlyPriced(),
         List.of(m8), List.of(south, north), new FromToGatesSchemePricingImpl(
             new FromToGatesPriceRuleImpl(List.of(new GateFromToAmountImpl(south, north, 4.90))),
-            List.of(new PriceOverrideImpl<>(PricedModeSelection.named(List.of(heavyGoods)), null, 3.0)), List.of(),
+            List.of(new PriceOverrideImpl<>(PricedModeInfo.named(List.of(heavyGoods)), null, 3.0)), List.of(),
             List.of(), List.of())).first();
 
     assertEquals(14.70, pricing.computeCumulativePrice(scheme, heavyGoods, MIDDAY, 0, south, north), EPSILON);
@@ -227,7 +227,7 @@ public class CumulativePriceTest extends NetworkPricingTestBase {
   @Test
   public void modeNotChargedPaysNothing() {
     var scheme = schemeOnM4(new StartWithPerKmPriceRuleImpl(1.00, 0.50, List.of()), List.of(), List.of(),
-        List.of(new ModesMinimumPriceImpl(2.00, PricedModeSelection.unspecified())));
+        List.of(new ModesMinimumPriceImpl(2.00, PricedModeInfo.implicitlyPriced())));
 
     assertEquals(0, pricing.computeCumulativePrice(scheme, bicycle, MIDDAY, 0, 10, Map.of()), EPSILON);
   }
@@ -242,11 +242,11 @@ public class CumulativePriceTest extends NetworkPricingTestBase {
     var scheme = schemeOnM4(new StartWithPerKmPriceRuleImpl(3.00, null, List.of()), List.of(), List.of(), List.of());
     var caps = pricing.getCaps().getFactory();
     var perUse = caps.registerNew(List.of(scheme), 5.00, null, PricingPeriod.USE,
-        PricedModeSelection.named(List.of(car)));
+        PricedModeInfo.named(List.of(car)));
     var perDay = caps.registerNew(List.of(scheme), 10.00, null, PricingPeriod.DAY,
-        PricedModeSelection.unspecified());
+        PricedModeInfo.implicitlyPriced());
     var onceADay = caps.registerNew(List.of(scheme), null, null, PricingPeriod.DAY,
-        PricedModeSelection.unspecified());
+        PricedModeInfo.implicitlyPriced());
     assertTrue(perUse.isPerUse());
     assertFalse(perDay.isPerUse());
     assertTrue(perUse.appliesTo(car));

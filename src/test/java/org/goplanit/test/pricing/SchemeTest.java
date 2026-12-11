@@ -10,7 +10,7 @@ import org.goplanit.pricing.StartWithPerKmSchemePricingImpl;
 import org.goplanit.pricing.SectionPriceRuleImpl;
 import org.goplanit.pricing.PricingTimeBandImpl;
 import org.goplanit.utils.mode.PredefinedModeType;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.misc.Pair;
 import org.goplanit.utils.pricing.*;
 import org.goplanit.utils.pricing.FromToGatesPriceRule;
@@ -53,7 +53,7 @@ public class SchemeTest extends NetworkPricingTestBase {
   private Pair<EntryExitPricingScheme, Problems<PricingProblemKind>> entryExitScheme(
       List<PricingSchemeGate> gates,
       SchemePricing<FromToGatesPriceRule> schemePricing) {
-    return pricing.getEntryExitSchemes().getFactory().registerNew("motorway", PricedModeSelection.unspecified(),
+    return pricing.getEntryExitSchemes().getFactory().registerNew("motorway", PricedModeInfo.implicitlyPriced(),
         List.of(m4, m8), gates, schemePricing);
   }
 
@@ -69,7 +69,7 @@ public class SchemeTest extends NetworkPricingTestBase {
         null),
         new SectionPriceRuleImpl(second, 0.7, null))));
 
-    var registered = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeSelection.unspecified(),
+    var registered = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
         List.of(m4), List.of(first, second), schemePricing);
 
     var scheme = registered.first();
@@ -89,7 +89,7 @@ public class SchemeTest extends NetworkPricingTestBase {
    */
   @Test
   public void roadsPricedAsOne() {
-    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4 and m8", PricedModeSelection.unspecified(),
+    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4 and m8", PricedModeInfo.implicitlyPriced(),
         List.of(m4, m8), List.of(), startOf(1.0)).first();
 
     assertEquals(4, scheme.streamPricedLinkSegments().count());
@@ -107,7 +107,7 @@ public class SchemeTest extends NetworkPricingTestBase {
    */
   @Test
   public void tollRoadsPricingDifferentModes() {
-    var registered = pricing.getLocationSchemes().getFactory().registerNew("mixed", PricedModeSelection.unspecified(),
+    var registered = pricing.getLocationSchemes().getFactory().registerNew("mixed", PricedModeInfo.implicitlyPriced(),
         List.of(m8, truckOnlyTollRoad()), List.of(), startOf(1.0));
     assertNull(registered.first());
     assertTrue(registered.second().has(PricingProblemKind.TOLL_ROADS_PRICE_DIFFERENT_MODES));
@@ -121,7 +121,7 @@ public class SchemeTest extends NetworkPricingTestBase {
   @Test
   public void sectionOffThePricedLinkSegments() {
     var section = pricing.getSections().getFactory().registerNew(List.of(segment(0, 1), segment(2, 3)), List.of());
-    var registered = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeSelection.unspecified(),
+    var registered = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
         List.of(m4), List.of(section), startOf(1.0));
 
     assertNotNull(registered.first());
@@ -138,7 +138,7 @@ public class SchemeTest extends NetworkPricingTestBase {
   public void sectionsSharingALinkSegmentAreRefused() {
     var first = pricing.getSections().getFactory().registerNew(List.of(segment(0, 1)), List.of());
     var second = pricing.getSections().getFactory().registerNew(List.of(segment(0, 1), segment(1, 2)), List.of());
-    var registered = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeSelection.unspecified(),
+    var registered = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
         List.of(m4), List.of(first, second), startOf(1.0));
     assertNull(registered.first());
     assertTrue(registered.second().has(PricingProblemKind.SECTIONS_SHARE_LINK_SEGMENT));
@@ -204,7 +204,7 @@ public class SchemeTest extends NetworkPricingTestBase {
   public void modeSchemeOverTheWholeNetwork() {
     var coverage = new ModePricingSchemeLinkSegmentCoverage();
     coverage.excludeLinkSegments(List.of(segment(9, 0)));
-    var scheme = pricing.getModeSchemes().getFactory().registerNew("trucks", PricedModeSelection.named(
+    var scheme = pricing.getModeSchemes().getFactory().registerNew("trucks", PricedModeInfo.named(
         List.of(heavyGoods)), coverage, List.of(), startOf(1.0)).first();
 
     assertEquals(layer.getLinkSegments().size() - 1, scheme.streamPricedLinkSegments().count());
@@ -225,7 +225,7 @@ public class SchemeTest extends NetworkPricingTestBase {
     var coverage = new ModePricingSchemeLinkSegmentCoverage();
     coverage.considerLayers(List.of(other));
 
-    var scheme = pricing.getModeSchemes().getFactory().registerNew("trucks", PricedModeSelection.named(
+    var scheme = pricing.getModeSchemes().getFactory().registerNew("trucks", PricedModeInfo.named(
         List.of(heavyGoods)), coverage, List.of(), startOf(1.0)).first();
 
     assertEquals(List.of(otherSegment), scheme.streamPricedLinkSegments().collect(Collectors.toList()));
@@ -241,7 +241,7 @@ public class SchemeTest extends NetworkPricingTestBase {
     var coverage = new ModePricingSchemeLinkSegmentCoverage();
     coverage.includeLinkSegmentTypes(List.of(motorway, trunk, primary));
     var section = pricing.getSections().getFactory().registerNew(List.of(), List.of(primary));
-    var scheme = pricing.getModeSchemes().getFactory().registerNew("trucks", PricedModeSelection.named(
+    var scheme = pricing.getModeSchemes().getFactory().registerNew("trucks", PricedModeInfo.named(
         List.of(heavyGoods)), coverage, List.of(section), startOf(1.0)).first();
 
     assertSame(section, scheme.findSection(segment(5, 1)));
@@ -257,7 +257,7 @@ public class SchemeTest extends NetworkPricingTestBase {
   @Test
   public void sectionGivenByTypeOnATollRoad() {
     var section = pricing.getSections().getFactory().registerNew(List.of(), List.of(motorway));
-    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeSelection.unspecified(),
+    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
         List.of(m4), List.of(section), startOf(1.0)).first();
 
     assertSame(section, scheme.findSection(segment(0, 1)));
@@ -274,13 +274,13 @@ public class SchemeTest extends NetworkPricingTestBase {
   public void carNamedOnATruckOnlyTollRoad() {
     var truckOnly = truckOnlyTollRoad();
     var registered = pricing.getLocationSchemes().getFactory().registerNew("trucks",
-        PricedModeSelection.named(List.of(car, heavyGoods)), List.of(truckOnly), List.of(), startOf(1.0));
+        PricedModeInfo.named(List.of(car, heavyGoods)), List.of(truckOnly), List.of(), startOf(1.0));
 
     assertEquals(Set.of(heavyGoods), registered.first().getChargedModes());
     assertTrue(registered.second().has(PricingProblemKind.MODE_NOT_PRICED_BY_TOLL_ROADS));
 
     var exempting = pricing.getLocationSchemes().getFactory().registerNew("m4",
-        PricedModeSelection.exempting(List.of(bus)), List.of(m4), List.of(), startOf(1.0));
+        PricedModeInfo.exempting(List.of(bus)), List.of(m4), List.of(), startOf(1.0));
     assertEquals(Set.of(car, heavyGoods), exempting.first().getChargedModes());
     assertTrue(exempting.second().has(PricingProblemKind.EXEMPT_MODE_NOT_PRICED_BY_TOLL_ROADS));
   }
@@ -291,11 +291,11 @@ public class SchemeTest extends NetworkPricingTestBase {
    */
   @Test
   public void defaultModes() {
-    var scheme = pricing.getModeSchemes().getFactory().registerNew("everyone", PricedModeSelection.unspecified(),
+    var scheme = pricing.getModeSchemes().getFactory().registerNew("everyone", PricedModeInfo.implicitlyPriced(),
         new ModePricingSchemeLinkSegmentCoverage(), List.of(), startOf(1.0)).first();
     assertEquals(Set.of(car, heavyGoods), scheme.getChargedModes());
 
-    var onTollRoad = pricing.getLocationSchemes().getFactory().registerNew("trucks", PricedModeSelection.unspecified(),
+    var onTollRoad = pricing.getLocationSchemes().getFactory().registerNew("trucks", PricedModeInfo.implicitlyPriced(),
         List.of(truckOnlyTollRoad()), List.of(), startOf(1.0)).first();
     assertEquals(Set.of(heavyGoods), onTollRoad.getChargedModes());
   }
@@ -306,11 +306,11 @@ public class SchemeTest extends NetworkPricingTestBase {
    */
   @Test
   public void overrideForAModeNotChargedIsDropped() {
-    var carOverride = new PriceOverrideImpl<StartWithPerKmPriceRule>(PricedModeSelection.named(List.of(car)), null,
+    var carOverride = new PriceOverrideImpl<StartWithPerKmPriceRule>(PricedModeInfo.named(List.of(car)), null,
         2.0);
     var schemePricing = new StartWithPerKmSchemePricingImpl(new StartWithPerKmPriceRuleImpl(1.0, null, List.of()),
         List.of(carOverride), List.of(), List.of(), List.of());
-    var registered = pricing.getLocationSchemes().getFactory().registerNew("trucks", PricedModeSelection.unspecified(),
+    var registered = pricing.getLocationSchemes().getFactory().registerNew("trucks", PricedModeInfo.implicitlyPriced(),
         List.of(truckOnlyTollRoad()), List.of(), schemePricing);
 
     assertNotNull(registered.first());
@@ -325,13 +325,13 @@ public class SchemeTest extends NetworkPricingTestBase {
    */
   @Test
   public void modeInTwoOverridesOfOneBand() {
-    var first = new PriceOverrideImpl<StartWithPerKmPriceRule>(PricedModeSelection.named(List.of(heavyGoods)), null,
+    var first = new PriceOverrideImpl<StartWithPerKmPriceRule>(PricedModeInfo.named(List.of(heavyGoods)), null,
         2.0);
-    var second = new PriceOverrideImpl<StartWithPerKmPriceRule>(PricedModeSelection.named(List.of(car, heavyGoods)),
+    var second = new PriceOverrideImpl<StartWithPerKmPriceRule>(PricedModeInfo.named(List.of(car, heavyGoods)),
         null,
         3.0);
     var peak = new PricingTimeBandImpl<>("peak", List.of(entry(WEEKDAYS, 420, 180)), null, List.of(first, second));
-    var registered = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeSelection.unspecified(),
+    var registered = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
         List.of(m4), List.of(), bandsOf(peak));
 
     assertNull(registered.first());
@@ -350,7 +350,7 @@ public class SchemeTest extends NetworkPricingTestBase {
         new StartWithPerKmPriceRuleImpl(2.0, null, List.of()), List.of());
     var day = new PricingTimeBandImpl<StartWithPerKmPriceRule>("day", List.of(entry(WEEKDAYS, 540, 540)),
         new StartWithPerKmPriceRuleImpl(1.0, null, List.of()), List.of());
-    var overlapping = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeSelection.unspecified(),
+    var overlapping = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
         List.of(m4), List.of(), bandsOf(morning, day));
     assertNull(overlapping.first());
     assertTrue(overlapping.second().stream().anyMatch(problem ->
@@ -364,7 +364,7 @@ public class SchemeTest extends NetworkPricingTestBase {
         List.of(entry(Set.of(), HolidayInclusion.ONLY, 420, 180)), new StartWithPerKmPriceRuleImpl(1.0, null,
             List.of()),
         List.of());
-    var apart = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeSelection.unspecified(),
+    var apart = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
         List.of(m4), List.of(), bandsOf(workingDays, holidays));
     assertNotNull(apart.first());
   }
@@ -383,9 +383,9 @@ public class SchemeTest extends NetworkPricingTestBase {
         new PricingDistanceBandImpl(PricingPeriod.WEEK, 20.0, null, 0.5)),
         List.of());
     var factory = pricing.getLocationSchemes().getFactory();
-    assertTrue(factory.registerNew("m4", PricedModeSelection.unspecified(), List.of(m4), List.of(), overlap).second()
+    assertTrue(factory.registerNew("m4", PricedModeInfo.implicitlyPriced(), List.of(m4), List.of(), overlap).second()
         .has(PricingProblemKind.DISTANCE_BANDS_OVERLAP));
-    assertTrue(factory.registerNew("m4", PricedModeSelection.unspecified(), List.of(m4), List.of(), mixed).second()
+    assertTrue(factory.registerNew("m4", PricedModeInfo.implicitlyPriced(), List.of(m4), List.of(), mixed).second()
         .has(PricingProblemKind.DISTANCE_BANDS_MIX_PERIODS));
     assertTrue(pricing.getLocationSchemes().isEmpty());
   }
@@ -396,14 +396,14 @@ public class SchemeTest extends NetworkPricingTestBase {
    */
   @Test
   public void capBelowAMinimum() {
-    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeSelection.unspecified(),
+    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
         List.of(m4), List.of(),
         new StartWithPerKmSchemePricingImpl(new StartWithPerKmPriceRuleImpl(1.0, null, List.of()), List.of(),
-            List.of(), List.of(), List.of(new ModesMinimumPriceImpl(2.00, PricedModeSelection.named(List.of(car))))))
+            List.of(), List.of(), List.of(new ModesMinimumPriceImpl(2.00, PricedModeInfo.named(List.of(car))))))
         .first();
     assertTrue(PriceCapUtils.findMinimumsAboveAmount(List.of(scheme), 1.50,
-        PricedModeSelection.named(List.of(car))).has(PricingProblemKind.CAP_BELOW_MINIMUM));
-    assertTrue(PriceCapUtils.findMinimumsAboveAmount(List.of(scheme), 2.00, PricedModeSelection.unspecified())
+        PricedModeInfo.named(List.of(car))).has(PricingProblemKind.CAP_BELOW_MINIMUM));
+    assertTrue(PriceCapUtils.findMinimumsAboveAmount(List.of(scheme), 2.00, PricedModeInfo.implicitlyPriced())
         .isEmpty());
   }
 
@@ -413,7 +413,7 @@ public class SchemeTest extends NetworkPricingTestBase {
    */
   @Test
   public void linkSegmentOnAnotherSchemesTollRoadIsNotPriced() {
-    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeSelection.unspecified(),
+    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
         List.of(m4), List.of(), startOf(1.0)).first();
 
     assertTrue(m8.containsLinkSegment(segment(2, 3)));
@@ -428,11 +428,11 @@ public class SchemeTest extends NetworkPricingTestBase {
    */
   @Test
   public void overloadWithALayerGivesWhatTheOneWithoutGives() {
-    var onTollRoad = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeSelection.unspecified(),
+    var onTollRoad = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
         List.of(m4), List.of(), startOf(1.0)).first();
     var motorways = new ModePricingSchemeLinkSegmentCoverage();
     motorways.includeLinkSegmentTypes(List.of(motorway));
-    var byType = pricing.getModeSchemes().getFactory().registerNew("trucks", PricedModeSelection.named(
+    var byType = pricing.getModeSchemes().getFactory().registerNew("trucks", PricedModeInfo.named(
         List.of(heavyGoods)), motorways, List.of(), startOf(1.0)).first();
 
     for (PricingScheme scheme : List.of(onTollRoad, byType)) {
@@ -469,7 +469,7 @@ public class SchemeTest extends NetworkPricingTestBase {
         linkSegment -> true, linkSegment -> true));
     assertFalse(gate.hasEntryOrExitLinkSegments());
 
-    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeSelection.unspecified(),
+    var scheme = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
         List.of(m4), List.of(), startOf(1.00)).first();
     assertTrue(scheme.chargesMode(car));
     assertFalse(scheme.chargesMode(bicycle));
@@ -494,13 +494,13 @@ public class SchemeTest extends NetworkPricingTestBase {
   /**
    * A location scheme on m4 and a mode scheme over the network, both leaving their modes to the defaults, registered
    * before a motorbike joins the network and its layer: both charge it from then on, as their charged modes are worked
-   * out from their selection when asked, not kept from when they were registered
+   * out from their priced mode info when asked, not kept from when they were registered
    */
   @Test
   public void chargedModesFollowAModeAddedToTheLayer() {
-    var onM4 = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeSelection.unspecified(),
+    var onM4 = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
         List.of(m4), List.of(), startOf(1.00)).first();
-    var overTheNetwork = pricing.getModeSchemes().getFactory().registerNew("all", PricedModeSelection.unspecified(),
+    var overTheNetwork = pricing.getModeSchemes().getFactory().registerNew("all", PricedModeInfo.implicitlyPriced(),
         new ModePricingSchemeLinkSegmentCoverage(), List.of(), startOf(1.00)).first();
     var motorBike = network.getModes().getFactory().registerNew(PredefinedModeType.MOTOR_BIKE);
     assertFalse(onM4.chargesMode(motorBike));

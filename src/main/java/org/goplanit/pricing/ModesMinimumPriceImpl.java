@@ -1,6 +1,6 @@
 package org.goplanit.pricing;
 
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.pricing.ModesMinimumPrice;
 
 /**
@@ -21,17 +21,17 @@ public class ModesMinimumPriceImpl implements ModesMinimumPrice {
   private final double amountInCurrency;
 
   /** the modes it is for */
-  private final PricedModeSelection pricedModeSelection;
+  private final PricedModeInfo pricedModeInfo;
 
   /**
    * Constructor
    *
    * @param amountInCurrency the least one use costs
-   * @param pricedModeSelection the modes it is for, unspecified for every mode the scheme charges
+   * @param pricedModeInfo the modes it is for, implicitly priced for every mode the scheme charges
    */
-  public ModesMinimumPriceImpl(double amountInCurrency, PricedModeSelection pricedModeSelection) {
+  public ModesMinimumPriceImpl(double amountInCurrency, PricedModeInfo pricedModeInfo) {
     this.amountInCurrency = amountInCurrency;
-    this.pricedModeSelection = pricedModeSelection;
+    this.pricedModeInfo = pricedModeInfo;
   }
 
   /**
@@ -46,7 +46,7 @@ public class ModesMinimumPriceImpl implements ModesMinimumPrice {
    * {@inheritDoc}
    */
   @Override
-  public PricedModeSelection getPricedModeSelection() {
-    return pricedModeSelection;
+  public PricedModeInfo getPricedModeInfo() {
+    return pricedModeInfo;
   }
 }

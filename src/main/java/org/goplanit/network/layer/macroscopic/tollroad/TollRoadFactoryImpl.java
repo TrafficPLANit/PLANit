@@ -5,7 +5,7 @@ import java.util.List;
 import org.goplanit.utils.id.IdGroupingToken;
 import org.goplanit.utils.id.ManagedIdEntityFactoryImpl;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegment;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.network.layer.macroscopic.tollroad.TollRoad;
 import org.goplanit.utils.network.layer.macroscopic.tollroad.TollRoadFactory;
 import org.goplanit.utils.network.layer.macroscopic.tollroad.TollRoads;
@@ -41,7 +41,7 @@ public class TollRoadFactoryImpl extends ManagedIdEntityFactoryImpl<TollRoad> im
    * {@inheritDoc}
    */
   @Override
-  public TollRoad registerNew(List<MacroscopicLinkSegment> linkSegments, PricedModeSelection pricedModes) {
+  public TollRoad registerNew(List<MacroscopicLinkSegment> linkSegments, PricedModeInfo pricedModes) {
     var tollRoad = new TollRoadImpl(getIdGroupingToken(), linkSegments, pricedModes);
     tollRoads.register(tollRoad);
     return tollRoad;

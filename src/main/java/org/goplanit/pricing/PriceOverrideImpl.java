@@ -1,7 +1,7 @@
 package org.goplanit.pricing;
 
 import org.goplanit.utils.exceptions.ExceptionUtils;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.pricing.PriceRule;
 import org.goplanit.utils.pricing.PriceOverride;
 
@@ -25,7 +25,7 @@ public class PriceOverrideImpl<P extends PriceRule<P>> implements PriceOverride<
   private static final long serialVersionUID = 2079138548817126435L;
 
   /** the modes the override is for, given by name */
-  private final PricedModeSelection pricedModeOverrides;
+  private final PricedModeInfo pricedModeOverrides;
 
   /** the price rule given, null when a factor is given */
   private final P priceRule;
@@ -42,7 +42,7 @@ public class PriceOverrideImpl<P extends PriceRule<P>> implements PriceOverride<
    * @throws IllegalArgumentException when the modes are not named, or both a price rule and a factor are given, or
    *     neither
    */
-  public PriceOverrideImpl(PricedModeSelection pricedModeOverrides, P priceRule, Double priceOverrideFactor) {
+  public PriceOverrideImpl(PricedModeInfo pricedModeOverrides, P priceRule, Double priceOverrideFactor) {
     ExceptionUtils.throwIllegalArgumentIf(pricedModeOverrides.getPricedModes().isEmpty(),
         "Price override refused, it names its modes");
     boolean givesPriceRule = priceRule != null && !priceRule.givesNoAmount();
@@ -57,7 +57,7 @@ public class PriceOverrideImpl<P extends PriceRule<P>> implements PriceOverride<
    * {@inheritDoc}
    */
   @Override
-  public PricedModeSelection getPricedModeOverrides() {
+  public PricedModeInfo getPricedModeOverrides() {
     return pricedModeOverrides;
   }
 

@@ -10,7 +10,7 @@ import org.goplanit.utils.exceptions.ExceptionUtils;
 import org.goplanit.utils.id.ExternalIdAbleImpl;
 import org.goplanit.utils.id.IdGenerator;
 import org.goplanit.utils.id.IdGroupingToken;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.pricing.PriceCap;
 import org.goplanit.utils.pricing.PricingPeriod;
 import org.goplanit.utils.pricing.PricingScheme;
@@ -44,7 +44,7 @@ public class PriceCapImpl extends ExternalIdAbleImpl implements PriceCap {
   private final PricingPeriod period;
 
   /** the modes capped */
-  private final PricedModeSelection pricedModeSelection;
+  private final PricedModeInfo pricedModeInfo;
 
   /**
    * Constructor
@@ -55,7 +55,7 @@ public class PriceCapImpl extends ExternalIdAbleImpl implements PriceCap {
    * @param activateAboveCount the number of uses in the period that are charged, the later ones free (3: the fourth use
    *     and later are free), null when the cap gives an amount; with neither, 1
    * @param period counted over
-   * @param pricedModeSelection the modes capped
+   * @param pricedModeInfo the modes capped
    * @throws IllegalArgumentException when it covers no scheme, gives both an amount and a count, or counts per use
    */
   protected PriceCapImpl(
@@ -64,7 +64,7 @@ public class PriceCapImpl extends ExternalIdAbleImpl implements PriceCap {
       Double amountInCurrency,
       Integer activateAboveCount,
       PricingPeriod period,
-      PricedModeSelection pricedModeSelection) {
+      PricedModeInfo pricedModeInfo) {
     super(IdGenerator.generateId(groupId, CAP_ID_CLASS));
     ExceptionUtils.throwIllegalArgumentIf(schemes.isEmpty(), "Cap refused, it covers no scheme");
     ExceptionUtils.throwIllegalArgumentIf(amountInCurrency != null && activateAboveCount != null,
@@ -76,7 +76,7 @@ public class PriceCapImpl extends ExternalIdAbleImpl implements PriceCap {
     this.activateAboveCount =
         amountInCurrency == null && activateAboveCount == null ? Integer.valueOf(1) : activateAboveCount;
     this.period = period;
-    this.pricedModeSelection = pricedModeSelection;
+    this.pricedModeInfo = pricedModeInfo;
   }
 
   /**
@@ -92,7 +92,7 @@ public class PriceCapImpl extends ExternalIdAbleImpl implements PriceCap {
     this.amountInCurrency = other.amountInCurrency;
     this.activateAboveCount = other.activateAboveCount;
     this.period = other.period;
-    this.pricedModeSelection = other.pricedModeSelection;
+    this.pricedModeInfo = other.pricedModeInfo;
   }
 
   /**
@@ -150,8 +150,8 @@ public class PriceCapImpl extends ExternalIdAbleImpl implements PriceCap {
    * {@inheritDoc}
    */
   @Override
-  public PricedModeSelection getPricedModeSelection() {
-    return pricedModeSelection;
+  public PricedModeInfo getPricedModeInfo() {
+    return pricedModeInfo;
   }
 
   /**

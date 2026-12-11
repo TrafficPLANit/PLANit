@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.goplanit.utils.mode.Mode;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.pricing.PricingProblemKind;
 import org.goplanit.utils.pricing.PricingScheme;
 import org.goplanit.utils.problem.Problems;
@@ -28,7 +28,7 @@ public class PriceCapUtils {
 
   /**
    * The modes a cap names limited to those its schemes charge, as an override or a minimum is limited, see
-   * {@link SchemePricingImpl#limitToModes(Object, PricedModeSelection, Collection, java.util.function.Function,
+   * {@link SchemePricingImpl#limitToModes(Object, PricedModeInfo, Collection, java.util.function.Function,
    * Problems, String, String)}: a mode none of them charges says nothing for the cap, so it is left off, each one
    * recorded as a problem
    *
@@ -37,15 +37,16 @@ public class PriceCapUtils {
    * @param problems to record each mode left off in, and the cap when it is left without modes
    * @return the modes the cap keeps, null when none is left
    */
-  public static PricedModeSelection limitToChargedModes(
+  public static PricedModeInfo limitToChargedModes(
       List<? extends PricingScheme> schemes,
-      PricedModeSelection modes,
+      PricedModeInfo modes,
       Problems<PricingProblemKind> problems) {
     List<Mode> chargedModes = schemes.stream()
         .flatMap(scheme -> scheme.getChargedModes().stream())
         .distinct()
         .collect(Collectors.toList());
-    return SchemePricingImpl.limitToModes(modes, modes, chargedModes, selection -> selection, problems, "", "cap");
+    return SchemePricingImpl.limitToModes(
+        modes, modes, chargedModes, pricedModeInfo -> pricedModeInfo, problems, "", "cap");
   }
 
   /**
@@ -61,7 +62,7 @@ public class PriceCapUtils {
   public static Problems<PricingProblemKind> findMinimumsAboveAmount(
       List<? extends PricingScheme> schemes,
       Double amountInCurrency,
-      PricedModeSelection modes) {
+      PricedModeInfo modes) {
     var problems = new Problems<PricingProblemKind>();
     for (var scheme : amountInCurrency == null ? List.<PricingScheme>of() : schemes) {
       for (var mode : scheme.getChargedModes()) {

@@ -5,7 +5,7 @@ import java.util.List;
 import org.goplanit.utils.id.IdGroupingToken;
 import org.goplanit.utils.id.ManagedIdEntityFactoryImpl;
 import org.goplanit.utils.misc.Pair;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.pricing.ModePricingScheme;
 import org.goplanit.utils.pricing.ModePricingSchemeFactory;
 import org.goplanit.utils.pricing.ModePricingSchemeLinkSegmentCoverage;
@@ -65,7 +65,7 @@ public class ModePricingSchemeFactoryImpl extends ManagedIdEntityFactoryImpl<Mod
   @Override
   public Pair<ModePricingScheme, Problems<PricingProblemKind>> registerNew(
       String name,
-      PricedModeSelection modes,
+      PricedModeInfo modes,
       ModePricingSchemeLinkSegmentCoverage pricedLinkSegments,
       List<PricingSchemeSection> sections,
       SchemePricing<StartWithPerKmPriceRule> pricing) {

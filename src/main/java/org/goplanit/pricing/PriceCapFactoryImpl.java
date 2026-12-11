@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.goplanit.utils.id.IdGroupingToken;
 import org.goplanit.utils.id.ManagedIdEntityFactoryImpl;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.pricing.PriceCap;
 import org.goplanit.utils.pricing.PriceCapFactory;
 import org.goplanit.utils.pricing.PricingPeriod;
@@ -45,7 +45,7 @@ public class PriceCapFactoryImpl extends ManagedIdEntityFactoryImpl<PriceCap> im
       Double amountInCurrency,
       Integer activateAboveCount,
       PricingPeriod period,
-      PricedModeSelection modes) {
+      PricedModeInfo modes) {
     var cap = new PriceCapImpl(getIdGroupingToken(), schemes, amountInCurrency, activateAboveCount, period, modes);
     caps.register(cap);
     return cap;

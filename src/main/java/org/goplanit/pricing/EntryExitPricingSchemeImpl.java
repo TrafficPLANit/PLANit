@@ -11,7 +11,7 @@ import org.goplanit.utils.containers.ListUtils;
 import org.goplanit.utils.id.IdGenerator;
 import org.goplanit.utils.id.IdGroupingToken;
 import org.goplanit.utils.misc.Pair;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.network.layer.macroscopic.tollroad.TollRoad;
 import org.goplanit.utils.network.layers.MacroscopicNetworkLayers;
 import org.goplanit.utils.pricing.EntryExitPricingScheme;
@@ -65,7 +65,7 @@ public class EntryExitPricingSchemeImpl extends PricingSchemeOnTollRoadsImpl<Fro
    *
    * @param groupId contiguous id generation within this group for instances of this class
    * @param name of the scheme, null for none
-   * @param pricedModeSelection the modes charged, as given
+   * @param pricedModeInfo the modes charged, as given
    * @param layers of the network the scheme charges on
    * @param tollRoads charged on, priced as one
    * @param gates of the scheme
@@ -74,12 +74,12 @@ public class EntryExitPricingSchemeImpl extends PricingSchemeOnTollRoadsImpl<Fro
   protected EntryExitPricingSchemeImpl(
       IdGroupingToken groupId,
       String name,
-      PricedModeSelection pricedModeSelection,
+      PricedModeInfo pricedModeInfo,
       MacroscopicNetworkLayers layers,
       Collection<? extends TollRoad> tollRoads,
       Collection<? extends PricingSchemeGate> gates,
       SchemePricing<FromToGatesPriceRule> pricing) {
-    super(groupId, name, pricedModeSelection, layers, tollRoads, pricing);
+    super(groupId, name, pricedModeInfo, layers, tollRoads, pricing);
     this.gates = new ArrayList<>(gates);
     this.entryExitSchemeId = IdGenerator.generateId(groupId, ENTRY_EXIT_SCHEME_ID_CLASS);
   }

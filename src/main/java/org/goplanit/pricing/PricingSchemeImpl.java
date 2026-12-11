@@ -11,7 +11,7 @@ import org.goplanit.utils.id.ExternalIdAbleUtils;
 import org.goplanit.utils.id.IdGenerator;
 import org.goplanit.utils.id.IdGroupingToken;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegment;
-import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeSelection;
+import org.goplanit.utils.network.layer.macroscopic.tollroad.PricedModeInfo;
 import org.goplanit.utils.network.layer.physical.LinkSegment;
 import org.goplanit.utils.network.layer.physical.LinkSegmentUtils;
 import org.goplanit.utils.network.layers.MacroscopicNetworkLayers;
@@ -46,7 +46,7 @@ public abstract class PricingSchemeImpl<P extends PriceRule<P>> extends External
   private final String name;
 
   /** the modes charged, as given */
-  private final PricedModeSelection pricedModeSelection;
+  private final PricedModeInfo pricedModeInfo;
 
   /** the description, null when it has none */
   private String description;
@@ -55,8 +55,8 @@ public abstract class PricingSchemeImpl<P extends PriceRule<P>> extends External
   private SchemePricing<P> pricing;
 
   /**
-   * Record what in the scheme's priced mode selection does not fit its candidate modes, when it is registered; a kind
-   * whose selection always fits records nothing
+   * Record what in the scheme's priced mode info does not fit its candidate modes, when it is registered; a kind
+   * whose priced mode info always fits records nothing
    *
    * @param problems to record in
    */
@@ -77,19 +77,19 @@ public abstract class PricingSchemeImpl<P extends PriceRule<P>> extends External
    *
    * @param groupId contiguous id generation within this group for instances of this class
    * @param name of the scheme, null for none
-   * @param pricedModeSelection the modes charged, as given
+   * @param pricedModeInfo the modes charged, as given
    * @param layers of the network the scheme charges on
    * @param pricing what the scheme charges
    */
   protected PricingSchemeImpl(
       IdGroupingToken groupId,
       String name,
-      PricedModeSelection pricedModeSelection,
+      PricedModeInfo pricedModeInfo,
       MacroscopicNetworkLayers layers,
       SchemePricing<P> pricing) {
     super(IdGenerator.generateId(groupId, SCHEME_ID_CLASS));
     this.name = name;
-    this.pricedModeSelection = pricedModeSelection;
+    this.pricedModeInfo = pricedModeInfo;
     this.layers = layers;
     this.pricing = pricing;
   }
@@ -105,7 +105,7 @@ public abstract class PricingSchemeImpl<P extends PriceRule<P>> extends External
     super(other);
     this.name = other.name;
     this.description = other.description;
-    this.pricedModeSelection = other.pricedModeSelection;
+    this.pricedModeInfo = other.pricedModeInfo;
     this.layers = other.layers;
     this.pricing = other.pricing;
   }
@@ -115,7 +115,7 @@ public abstract class PricingSchemeImpl<P extends PriceRule<P>> extends External
    * dropped: the modes it charges, its pricing limited to them, and its sections' and gates' link segments
    * <p>
    * The modes it charges are worked out when asked, see {@link #getChargedModes}; registering records what in its
-   * priced mode selection does not fit, see {@link #recordChargedModeProblems}. A section's link segment the scheme
+   * priced mode info does not fit, see {@link #recordChargedModeProblems}. A section's link segment the scheme
    * does not charge on is dropped, as is a gate's entry not where its priced link segments are entered, or exit not
    * where they are left. For example a gate given an entry in the middle of the road would never be met by a search
    * spotting entries as it goes.
@@ -217,8 +217,8 @@ public abstract class PricingSchemeImpl<P extends PriceRule<P>> extends External
    * {@inheritDoc}
    */
   @Override
-  public PricedModeSelection getPricedModeSelection() {
-    return pricedModeSelection;
+  public PricedModeInfo getPricedModeInfo() {
+    return pricedModeInfo;
   }
 
   /**

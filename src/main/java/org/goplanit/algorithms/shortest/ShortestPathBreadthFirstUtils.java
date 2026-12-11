@@ -10,6 +10,8 @@ import org.goplanit.utils.graph.Vertex;
 import org.goplanit.utils.mode.Mode;
 import org.goplanit.utils.network.layer.MacroscopicNetworkLayer;
 import org.goplanit.utils.network.layer.physical.LinkSegment;
+import org.goplanit.utils.path.SimpleDirectedPath;
+import org.goplanit.utils.path.SimpleDirectedPathFactoryImpl;
 
 /**
  * Ready-made shortest searches that run breadth first, on {@link ShortestPathBreadthFirst}, around where they start:
@@ -140,5 +142,48 @@ public final class ShortestPathBreadthFirstUtils {
     var result = findShortestConnectionsForModeWithoutTurningBack(
         from, mode, (segment, onto) -> true, segment -> segment != to, maximumDistanceMeters);
     return result.getReached().contains(to) ? result.getEntitiesOnConnectionTo(to) : null;
+  }
+
+  /**
+   * Replace a path by the shortest connection a mode can make between the same two link segments, see
+   * {@link #findShortestConnectionForMode}, when the connection's length is closer to a target distance than the
+   * path's length is. The connection replacing the path runs from where {@code from} ends, {@code to} included, as the
+   * path does
+   * <p>
+   * For example, a path of 20 m and a target of 380 m: a connection of 400 m is 20 m off the target, the path 360 m, so
+   * the connection replaces the path; with a target of 30 m the path is 10 m off and stays. A connection longer than
+   * the target plus the path's distance from it cannot be closer to the target, so the search goes no further, 740 m
+   * and 40 m in the example. Without a target, the shortest connection replaces the path whenever there is one.
+   * </p>
+   *
+   * @param path to replace, from where {@code from} ends, {@code to} included
+   * @param from link segment the path and connection start after
+   * @param to link segment the path and connection end with
+   * @param mode travelling, only over link segments allowing it
+   * @param targetDistanceMeters the distance to come closest to, null when there is none
+   * @return the connection when it is closer to the target than the path, otherwise the path
+   */
+  public static SimpleDirectedPath replaceByShortestConnectionForModeIfCloserToTarget(
+      final SimpleDirectedPath path,
+      final LinkSegment from,
+      final LinkSegment to,
+      final Mode mode,
+      final Double targetDistanceMeters) {
+    double pathMeters = path.computeLengthKm() * 1000;
+    double pathOffTargetMeters =
+        targetDistanceMeters == null ? Double.POSITIVE_INFINITY : Math.abs(pathMeters - targetDistanceMeters);
+    double maximumDistanceMeters =
+        targetDistanceMeters == null ? Double.POSITIVE_INFINITY : targetDistanceMeters + pathOffTargetMeters;
+    var connection = findShortestConnectionForMode(from, to, mode, maximumDistanceMeters);
+    if (connection == null) {
+      return path;
+    }
+    var connectionPath = new SimpleDirectedPathFactoryImpl().createNew();
+    connection.subList(1, connection.size()).forEach(connectionPath::append);
+    if (targetDistanceMeters == null) {
+      return connectionPath;
+    }
+    double connectionOffTargetMeters = Math.abs(connectionPath.computeLengthKm() * 1000 - targetDistanceMeters);
+    return connectionOffTargetMeters < pathOffTargetMeters ? connectionPath : path;
   }
 }
