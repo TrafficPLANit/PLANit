@@ -87,6 +87,9 @@ public class TripImpl extends ExternalIdAbleImpl implements Trip {
     this.direction = trip.direction;
     this.purpose = trip.purpose;
     this.mode = trip.mode;
+    this.startTime = trip.startTime;
+    this.origin = trip.origin;
+    this.destination = trip.destination;
   }
 
   /**
