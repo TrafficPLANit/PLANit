@@ -183,12 +183,33 @@ public class ZoningModifierImpl extends EventProducerImpl implements ZoningModif
    * {@inheritDoc}
    */
   @Override
-  public void removeDanglingTransferZones(boolean recreateZoneIds) {
-    /* identify all dangling transfer zones */
+  public void removeDanglingTransferZones(boolean recreateZoneIds, boolean removeZonesWithoutVehicleStopConnectoid) {
+    /* identify all dangling transfer zones: those no connectoid serves, or when asked those no vehicle stops at */
     Set<Zone> danglingZones = new HashSet<>(zoning.getTransferZones().toCollection());
-    zoning.getTransferConnectoids().stream().flatMap(Connectoid::getAccessZoneStream).forEach(danglingZones::remove);
+    if (!removeZonesWithoutVehicleStopConnectoid) {
+      zoning.getTransferConnectoids().stream().flatMap(Connectoid::getAccessZoneStream).forEach(danglingZones::remove);
+    } else {
+      zoning.getTransferConnectoids().stream()
+          .flatMap(connectoid -> connectoid.getAccessZoneStream(ZoneConnectoidType.PT_VEHICLE_STOP))
+          .forEach(danglingZones::remove);
 
-    /* remove all zones that are not referenced by any connectoid */
+      /* the access and egress entries of a zone no vehicle stops at serve no one, so they go with it, and a connectoid
+       * left without entries by that goes too */
+      for (var connectoid : zoning.getTransferConnectoids().stream().collect(Collectors.toList())) {
+        var zonesToLeave =
+            connectoid.getAccessZoneStream().filter(danglingZones::contains).collect(Collectors.toList());
+        if (zonesToLeave.isEmpty()) {
+          continue;
+        }
+        zonesToLeave.forEach(zone -> List.copyOf(connectoid.getAccessZoneEntriesByType(zone).keySet()).forEach(
+            type -> removeAccessZoneEntry(connectoid, zone, type)));
+        if (connectoid.getNumberOfAccessZoneEntries() == 0) {
+          removeConnectoid(connectoid);
+        }
+      }
+    }
+
+    /* remove all dangling zones, no connectoid referencing them any more */
     if (!danglingZones.isEmpty()) {
       for (Zone danglingZone : danglingZones) {
         removeZone(danglingZone);

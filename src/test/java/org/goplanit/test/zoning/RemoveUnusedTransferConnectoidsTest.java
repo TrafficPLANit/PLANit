@@ -20,7 +20,8 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Removing the transfer connectoids no service uses: at a node no service calls at, the entries serving public
  * transport vehicles are unused, entries on the same connectoid giving travellers access to or egress from another
- * zone are not
+ * zone are not. Then removing the dangling transfer zones: by default a zone no vehicle stops at, whatever access and
+ * egress it has, as these serve no one without a vehicle to board or leave
  */
 public class RemoveUnusedTransferConnectoidsTest extends LayerTestBase {
 
@@ -111,5 +112,66 @@ public class RemoveUnusedTransferConnectoidsTest extends LayerTestBase {
     assertEquals(List.of(RemoveConnectoidAccessZoneEntryEvent.EVENT_TYPE,
         RemoveConnectoidAccessZoneEntryEvent.EVENT_TYPE),
         recorder.getHeardTypes());
+  }
+
+  /** a zone with access and egress only, no vehicle stopping at it, is dangling by default, its connectoid going too */
+  @Test
+  public void zoneWithoutVehicleStopIsDanglingByDefault() {
+    var station = zoning.getTransferZones().getFactory().registerNew(TransferZoneType.STATION, true);
+    zoning.getTransferConnectoids().getFactory().registerNewWithDirectedEntry(
+        station, true, segment, ZoneConnectoidType.ZONE_ACCESS_EGRESS);
+
+    zoning.getZoningModifier().removeDanglingTransferZones(false);
+
+    assertTrue(zoning.getTransferZones().isEmpty());
+    assertTrue(zoning.getTransferConnectoids().isEmpty());
+  }
+
+  /** asked to remove only zones without any entry, a zone with access and egress only stays */
+  @Test
+  public void zoneWithoutVehicleStopStaysWhenAskedForZonesWithoutEntriesOnly() {
+    var station = zoning.getTransferZones().getFactory().registerNew(TransferZoneType.STATION, true);
+    zoning.getTransferConnectoids().getFactory().registerNewWithDirectedEntry(
+        station, true, segment, ZoneConnectoidType.ZONE_ACCESS_EGRESS);
+
+    zoning.getZoningModifier().removeDanglingTransferZones(false, false);
+
+    assertEquals(1, zoning.getTransferZones().size());
+    assertEquals(1, zoning.getTransferConnectoids().size());
+  }
+
+  /** a zone a vehicle stops at is not dangling, its access and egress staying with it */
+  @Test
+  public void zoneWithVehicleStopIsNotDangling() {
+    var busStop = zoning.getTransferZones().getFactory().registerNew(TransferZoneType.POLE, true);
+    var connectoid = zoning.getTransferConnectoids().getFactory().registerNewWithDirectedEntry(
+        busStop, true, segment, ZoneConnectoidType.PT_VEHICLE_STOP);
+    connectoid.createUndirectedAccessZoneEntry(busStop, ZoneConnectoidType.ZONE_ACCESS_EGRESS);
+
+    zoning.getZoningModifier().removeDanglingTransferZones(false);
+
+    assertEquals(1, zoning.getTransferZones().size());
+    assertEquals(2, connectoid.getNumberOfAccessZoneEntries());
+  }
+
+  /**
+   * a zone with access and egress only, on the connectoid of another zone's vehicle stop, is dangling, the connectoid
+   * staying with the other zone's entry
+   */
+  @Test
+  public void zoneWithoutVehicleStopOnConnectoidOfOtherZoneIsDangling() {
+    var busStop = zoning.getTransferZones().getFactory().registerNew(TransferZoneType.POLE, true);
+    var station = zoning.getTransferZones().getFactory().registerNew(TransferZoneType.STATION, true);
+    var connectoid = zoning.getTransferConnectoids().getFactory().registerNewWithDirectedEntry(
+        busStop, true, segment, ZoneConnectoidType.PT_VEHICLE_STOP);
+    connectoid.createUndirectedAccessZoneEntry(station, ZoneConnectoidType.ZONE_ACCESS_EGRESS);
+
+    zoning.getZoningModifier().removeDanglingTransferZones(false);
+
+    assertEquals(1, zoning.getTransferZones().size());
+    assertTrue(zoning.getTransferZones().containsValue(busStop));
+    assertEquals(1, zoning.getTransferConnectoids().size());
+    assertFalse(connectoid.hasAccessZoneEntry(station));
+    assertTrue(connectoid.hasAccessZoneEntry(busStop, ZoneConnectoidType.PT_VEHICLE_STOP));
   }
 }
