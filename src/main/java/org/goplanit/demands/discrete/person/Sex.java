@@ -6,8 +6,10 @@ package org.goplanit.demands.discrete.person;
  */
 public enum Sex {
 
+  /** female */
   FEMALE,
 
+  /** male */
   MALE,
 
   /** neither female nor male */

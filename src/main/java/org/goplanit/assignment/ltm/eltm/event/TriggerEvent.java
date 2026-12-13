@@ -32,6 +32,8 @@ public abstract class TriggerEvent extends CumulativeEvent {
   }
 
   /**
+   * Link boundary of this event
+   *
    * @return the link boundary this event emanates from, i.e., the source
    */
   public LinkSegmentBoundary getLinkBoundary() {

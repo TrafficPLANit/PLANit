@@ -59,6 +59,7 @@ public class ShortestPathAStar implements ShortestPathOneToOne {
   /** keep in cache to avoid re-creation */
   protected final FourAryMinHeapOpenSet fourAryMinHeapOpenSet;
 
+  /** exit edge segments of each vertex as raw array, indexed by vertex id, created when first needed */
   protected EdgeSegment[][] exitSegmentsAsRawArrayByVertexId;
 
   /**
@@ -212,6 +213,11 @@ public class ShortestPathAStar implements ShortestPathOneToOne {
     return executeOneToOne(origin, destination, null);
   }
 
+  /**
+   * Largest size the heap of the open set has reached
+   *
+   * @return maximum heap size
+   */
   public int getMaxHeapSize() {
     return this.fourAryMinHeapOpenSet.getMaxHeapSize();
   }

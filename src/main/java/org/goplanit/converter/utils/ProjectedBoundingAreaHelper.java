@@ -36,6 +36,7 @@ public class ProjectedBoundingAreaHelper {
   /** leniency to apply for water based checks */
   protected final double maximumDistanceWaterBasedOutsideBoundingPolygonInMeters;
 
+  /** Constructor of an empty instance without a bounding polygon */
   protected ProjectedBoundingAreaHelper(){
     preppedBoundingPolygonOriginalCrs = null;
     mathTransformSourceToProjection = null;
@@ -113,10 +114,20 @@ public class ProjectedBoundingAreaHelper {
     return new ProjectedBoundingAreaHelper();
   }
 
+  /**
+   * Whether this instance has no bounding polygon
+   *
+   * @return true when empty, false otherwise
+   */
   public boolean isEmpty(){
     return preppedBoundingPolygonOriginalCrs == null;
   }
 
+  /**
+   * Bounding polygon in its original CRS
+   *
+   * @return prepared bounding polygon, null when empty
+   */
   public PreparedPolygon getPreparedBoundingPolygonInOriginalCrs(){
     return preppedBoundingPolygonOriginalCrs;
   }

@@ -28,6 +28,7 @@ import java.util.logging.Logger;
  * @author markr
  * @param <ES> type of edge segment
  * @param <V> type of directed vertex
+ * @param <E> type of directed edge
  */
 public abstract class RootedBush<V extends DirectedVertex, E extends DirectedEdge, ES extends EdgeSegment>
     implements Bush {

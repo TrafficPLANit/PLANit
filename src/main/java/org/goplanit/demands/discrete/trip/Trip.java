@@ -14,6 +14,7 @@ import org.goplanit.utils.zoning.OdZone;
 import java.time.Duration;
 import java.time.LocalTime;
 
+/** A trip of a person */
 public interface Trip extends ExternalIdAble, ManagedId, ScheduleElement {
 
   /** id class for generating ids */

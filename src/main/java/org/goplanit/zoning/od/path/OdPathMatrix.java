@@ -23,6 +23,11 @@ public class OdPathMatrix extends ZoneToZoneNonPrimitiveMatrix<ManagedDirectedPa
   public static class OdPathMatrixIterator extends ZoneToZoneNonPrimitiveMatrixIterator<ManagedDirectedPath>
       implements OdPathIterator<ManagedDirectedPath> {
 
+    /**
+     * Constructor
+     *
+     * @param matrix to iterate over
+     */
     public OdPathMatrixIterator(final OdPathMatrix matrix) {
       super(matrix.matrixContainer, matrix.zones);
     }

@@ -46,6 +46,8 @@ public class TriggerFlowEvent extends TriggerEvent {
   // getters - setters
 
   /**
+   * Flow rate of this event in pcu per hour
+   *
    * @return the pcuFowRatePerHour
    */
   public double getPcuFowRatePerHour() {

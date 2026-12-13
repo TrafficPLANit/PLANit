@@ -85,6 +85,15 @@ public class MultinomialLogit extends ChoiceModel {
     return computePerceivedCost(alternativeCosts[index], demand, applyExpTransform);
   }
 
+  /**
+   * Compute perceived cost of a single alternative based on its absolute cost and the demand assumed to be
+   * allocated to it, see {@link #computePerceivedCost(double[], int, double, boolean)}
+   *
+   * @param alternativeCost absolute cost of the alternative
+   * @param demand to use
+   * @param applyExpTransform when true apply an exponent transform, otherwise do not
+   * @return perceived cost
+   */
   public double computePerceivedCost(double alternativeCost, double demand, boolean applyExpTransform) {
 
     if(demand <= 0){
@@ -117,6 +126,16 @@ public class MultinomialLogit extends ChoiceModel {
     return computeDPerceivedCostDFlow(dAbsoluteCostDFlows[index], absoluteCosts[index], demand, applyExpTransform);
   }
 
+  /**
+   * Compute the derivative of perceived cost towards flow of a single alternative, see
+   * {@link #computeDPerceivedCostDFlow(double[], double[], int, double, boolean)}
+   *
+   * @param dAbsoluteCostDFlow derivative of absolute cost towards flow
+   * @param absoluteCost absolute cost itself
+   * @param demand demand related to the choice model (usually path specific demand for example)
+   * @param applyExpTransform when true consider exp transform of formulation, otherwise not
+   * @return perceived dCost/dflow
+   */
   public double computeDPerceivedCostDFlow(
           double dAbsoluteCostDFlow, double absoluteCost, double demand, boolean applyExpTransform) {
 

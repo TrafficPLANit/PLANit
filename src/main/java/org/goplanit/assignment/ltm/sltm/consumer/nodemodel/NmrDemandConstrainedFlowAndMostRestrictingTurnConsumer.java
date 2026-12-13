@@ -93,14 +93,29 @@ public class NmrDemandConstrainedFlowAndMostRestrictingTurnConsumer implements N
     }
   }
 
+  /**
+   * Whether a most restricting out segment was found for the entry segment
+   *
+   * @return true when found, false otherwise
+   */
   public boolean hasMostRestrictingOutSegment() {
     return mostRestrictingOutSegment != null;
   }
 
+  /**
+   * Most restricting out segment found for the entry segment
+   *
+   * @return most restricting out segment, null if none
+   */
   public EdgeSegment getMostRestrictingOutSegment() {
     return mostRestrictingOutSegment;
   }
 
+  /**
+   * Total demand constrained accepted flow into the most restricting out segment
+   *
+   * @return flow
+   */
   public double getMostRestrictingOutSegmentDemandConstrainedFlow() {
     return totalDemandConstrainedAcceptedFlow;
   }

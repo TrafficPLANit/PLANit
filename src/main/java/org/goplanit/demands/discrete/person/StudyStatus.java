@@ -11,5 +11,6 @@ public enum StudyStatus {
   /** at a university or another place of education after school */
   TERTIARY,
 
+  /** not studying */
   NOT_STUDYING
 }

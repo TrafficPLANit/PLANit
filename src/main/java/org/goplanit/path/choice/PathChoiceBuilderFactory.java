@@ -12,6 +12,10 @@ import org.goplanit.utils.id.IdGroupingToken;
  */
 public class PathChoiceBuilderFactory {
 
+  /** Default constructor */
+  public PathChoiceBuilderFactory() {
+  }
+
   /**
    * Create a builder for given path choice type
    * 

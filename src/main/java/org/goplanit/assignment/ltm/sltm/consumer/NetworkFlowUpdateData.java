@@ -157,38 +157,83 @@ public class NetworkFlowUpdateData {
     this.unconstrainedFlows = null;
   }
 
+  /**
+   * Whether the sending flows are updated
+   *
+   * @return true when updated, false otherwise
+   */
   public boolean isSendingFlowsUpdate() {
     return sendingFlows != null;
   }
 
+  /**
+   * Whether the outflows are updated
+   *
+   * @return true when updated, false otherwise
+   */
   public boolean isOutflowsUpdate() {
     return outFlows != null;
   }
 
+  /**
+   * Whether the inflows are updated
+   *
+   * @return true when updated, false otherwise
+   */
   public boolean isInflowsUpdate() {
     return inFlows != null;
   }
 
+  /**
+   * Whether the unconstrained flows are updated
+   *
+   * @return true when updated, false otherwise
+   */
   public boolean isUnconstrainedFlowsUpdate() {
     return unconstrainedFlows != null;
   }
 
+  /**
+   * Flow acceptance factors to use
+   *
+   * @return flow acceptance factors
+   */
   public double[] getFlowAcceptanceFactors() {
     return flowAcceptanceFactors;
   }
 
+  /**
+   * Sending flows to update, if flagged as such
+   *
+   * @return sending flows
+   */
   public double[] getSendingFlows() {
     return sendingFlows;
   }
 
+  /**
+   * Unconstrained flows to update, if flagged as such
+   *
+   * @return unconstrained flows
+   */
   public double[] getUnconstrainedFlows() {
     return unconstrainedFlows;
   }
 
+  /**
+   * Outflows to update, if flagged as such
+   *
+   * @return outflows
+   */
   public double[] getOutFlows() {
     return outFlows;
   }
 
+  /**
+   * Inflows to update, if flagged as such
+   *
+   * @return inflows
+   */
   public double[] getInFlows() {
     return inFlows;
   }

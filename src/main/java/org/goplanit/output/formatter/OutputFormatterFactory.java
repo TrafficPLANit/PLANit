@@ -14,6 +14,10 @@ import org.goplanit.utils.reflection.ReflectionUtils;
  */
 public final class OutputFormatterFactory {
 
+  /** Default constructor */
+  public OutputFormatterFactory() {
+  }
+
   /** the logger */
   @SuppressWarnings("unused")
   private static final Logger LOGGER = Logger.getLogger(OutputFormatterFactory.class.getCanonicalName());

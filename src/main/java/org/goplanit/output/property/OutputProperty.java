@@ -22,6 +22,10 @@ import org.locationtech.jts.geom.Geometry;
  */
 public abstract class OutputProperty implements Comparable<OutputProperty> {
 
+  /** Default constructor */
+  public OutputProperty() {
+  }
+
   /** the logger */
   private static final Logger LOGGER = Logger.getLogger(OutputProperty.class.getCanonicalName());
 

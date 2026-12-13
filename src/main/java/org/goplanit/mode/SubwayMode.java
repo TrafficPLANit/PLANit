@@ -26,17 +26,17 @@ import org.goplanit.utils.mode.VehicularModeType;
  */
 public class SubwayMode extends PredefinedModeImpl {
 
-  /* default max speed value for subway mode */
+  /** default max speed value for subway mode */
   public static final double DEFAULT_MAX_SPEED_KMH = 60;
 
-  /* default pcu value for subway mode */
+  /** default pcu value for subway mode */
   public static final double DEFAULT_PCU = 6;
 
-  /* default physical features of subway (VEHICLE, MOTORISED, RAIL) */
+  /** default physical features of subway (VEHICLE, MOTORISED, RAIL) */
   public static final PhysicalModeFeatures SUBWAY_PHYSICAL_FEATURES =
       new PhysicalModeFeaturesImpl(VehicularModeType.VEHICLE, MotorisationModeType.MOTORISED, TrackModeType.RAIL);
 
-  /* default usability features of subway (PUBLIC) */
+  /** default usability features of subway (PUBLIC) */
   public static final UsabilityModeFeatures SUBWAY_USABLITY_FEATURES =
       new UsabilityModeFeaturesImpl(UseOfModeType.PUBLIC, PredefinedModeType.SUBWAY.getDriverType());
 

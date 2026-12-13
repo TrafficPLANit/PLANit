@@ -68,10 +68,20 @@ public class ZoningConverterCommonData {
     this.geoUtils = new PlanitJtsCrsUtils(referenceNetwork.getCoordinateReferenceSystem());
   }
 
+  /**
+   * Zoning we use
+   *
+   * @return reference zoning
+   */
   public Zoning getReferenceZoning(){
     return referenceZoning;
   }
 
+  /**
+   * Network we use
+   *
+   * @return reference network
+   */
   public MacroscopicNetwork getReferenceNetwork(){
     return referenceNetwork;
   }

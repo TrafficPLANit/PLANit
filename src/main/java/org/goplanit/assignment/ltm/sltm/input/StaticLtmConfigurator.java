@@ -91,6 +91,7 @@ public class StaticLtmConfigurator extends LtmConfigurator<StaticLtm> {
 
   private static final String SET_ACTIVATE_RELATIVE_SCALING_FACTOR = "setActivateRelativeScalingFactor";
 
+  /** method name for setting the iteration after which the relative scaling factor is no longer updated */
   public static final String SET_DISABLE_RELATIVE_SCALING_FACTOR_UPDATE_AFTER_ITERATION = "setDisableRelativeScalingFactorUpdateAfterIteration";
 
   // ---------------------- BUSH BASED ONLY OPTIONS ----------------------------------------------------

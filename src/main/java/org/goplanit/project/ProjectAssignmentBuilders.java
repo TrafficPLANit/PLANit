@@ -12,6 +12,10 @@ import org.goplanit.assignment.TrafficAssignmentBuilder;
  */
 public class ProjectAssignmentBuilders implements Iterable<TrafficAssignmentBuilder<?>> {
 
+  /** Default constructor */
+  public ProjectAssignmentBuilders() {
+  }
+
   /**
    * The traffic assignment(s) registered on this project
    */

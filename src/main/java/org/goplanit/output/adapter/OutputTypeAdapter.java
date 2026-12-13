@@ -14,6 +14,7 @@ import org.goplanit.utils.exceptions.PlanItException;
  */
 public interface OutputTypeAdapter {
 
+  /** value given for a property that is not available */
   public static String PROPERTY_NOT_AVAILABLE = "N/A";
 
   /**

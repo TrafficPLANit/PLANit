@@ -25,6 +25,10 @@ import java.util.logging.Logger;
  */
 public class TampereNodeModelUtils {
 
+  /** Default constructor */
+  public TampereNodeModelUtils() {
+  }
+
   private static final Logger LOGGER = Logger.getLogger(TampereNodeModelUtils.class.getCanonicalName());
 
   /**

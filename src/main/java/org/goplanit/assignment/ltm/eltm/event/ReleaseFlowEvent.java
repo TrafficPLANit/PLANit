@@ -42,6 +42,8 @@ public class ReleaseFlowEvent extends ReleaseEvent {
   // getters - setters
 
   /**
+   * Flow rate of this event in pcu per hour
+   *
    * @return the pcuFowRatePerHour
    */
   public double getPcuFowRatePerHour() {

@@ -46,6 +46,7 @@ import javax.annotation.Nonnull;
  *
  * @param <E> type of edge
  * @param <V> type of vertex
+ * @param <ES> type of edge segment
  */
 public class UntypedACyclicSubGraphImpl<V extends DirectedVertex, E extends DirectedEdge, ES extends EdgeSegment>
     implements UntypedACyclicSubGraph<V, E, ES> {

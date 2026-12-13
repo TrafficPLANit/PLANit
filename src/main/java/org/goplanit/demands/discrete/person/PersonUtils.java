@@ -14,6 +14,10 @@ import java.util.stream.Collectors;
  */
 public class PersonUtils {
 
+  /** Default constructor */
+  public PersonUtils() {
+  }
+
   /**
    * Find the persons which have one or more schedule elements containing one of the provided modes
    * @param persons to check

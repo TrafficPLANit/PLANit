@@ -34,6 +34,10 @@ import org.goplanit.algorithms.shortest.ShortestPathBreadthFirstUtils;
  */
 public class SpatialIntersectionUtils {
 
+  /** Default constructor */
+  public SpatialIntersectionUtils() {
+  }
+
   /**
    * Search from an approach over the internal segments of a spatial intersection for a mode, see
    * {@link #findExitsReached}, through {@link ShortestPathBreadthFirstUtils#findShortestConnectionsForMode}: it never

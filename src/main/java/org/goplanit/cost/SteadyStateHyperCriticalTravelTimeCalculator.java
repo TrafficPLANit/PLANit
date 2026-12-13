@@ -17,6 +17,10 @@ import java.util.logging.Logger;
  */
 public final class SteadyStateHyperCriticalTravelTimeCalculator {
 
+  /** Default constructor */
+  public SteadyStateHyperCriticalTravelTimeCalculator() {
+  }
+
   private static final Logger LOGGER = Logger.getLogger(SteadyStateHyperCriticalTravelTimeCalculator.class.getCanonicalName());
 
   /**

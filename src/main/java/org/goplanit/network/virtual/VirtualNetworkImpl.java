@@ -34,6 +34,7 @@ public class VirtualNetworkImpl extends Network implements VirtualNetwork {
 
   // Protected
 
+  /** the single layer of the virtual network */
   protected VirtualNetworkLayerImpl virtualLayer;
 
   /**

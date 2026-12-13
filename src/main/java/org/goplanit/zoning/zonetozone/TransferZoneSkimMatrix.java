@@ -24,6 +24,11 @@ public class TransferZoneSkimMatrix extends ZoneToZonePrimitiveMatrix<Double> {
    */
   public static class TransferZoneSkimMatrixIterator extends ZoneToZonePrimitiveMatrixIterator<Double> {
 
+    /**
+     * Constructor
+     *
+     * @param matrix to iterate over
+     */
     public TransferZoneSkimMatrixIterator(final TransferZoneSkimMatrix matrix) {
       super(matrix.matrixContainer, matrix.zones);
     }

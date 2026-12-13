@@ -58,6 +58,11 @@ public class NMRCollectEntryLinkFlowAcceptanceFactorConsumer implements NodeMode
   }
 
 
+  /**
+   * Flow acceptance factor collected for the entry segment
+   *
+   * @return flow acceptance factor, -1 when not collected
+   */
   public double getEntrySegmentFlowAcceptanceFactor() {
     return flowAcceptanceFactor;
   }

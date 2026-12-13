@@ -28,6 +28,7 @@ public abstract class PathFlowUpdateConsumer<T extends NetworkFlowUpdateData>
   /** data and configuration used for a flow update by derived classes */
   protected T dataConfig;
 
+  /** compiled turn ids to use */
   protected final CompiledRelationIndex compiledTurnIds;
 
   /**

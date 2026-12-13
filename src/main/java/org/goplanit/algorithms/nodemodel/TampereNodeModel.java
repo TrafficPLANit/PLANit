@@ -137,6 +137,8 @@ public class TampereNodeModel implements NodeModel {
   }
 
   /**
+   * Update the incoming link segments that are demand constrained, given the most restricting outgoing link segment
+   *
    * @param mostRestrictingOutLinkSegmentData with {@code <beta_b, b>} with the former representing the outgoing
    *                                          link segment restriction factor, and the latter the index of b
    * @return true if demand constrained in link(s) is/are found, false otherwise

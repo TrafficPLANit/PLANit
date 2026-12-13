@@ -5,6 +5,10 @@ package org.goplanit.network;
  */
 public class ServiceNetworkModifierUtils {
 
+  /** Default constructor */
+  public ServiceNetworkModifierUtils() {
+  }
+
   /**
    * Convenience method to sync XMLids to Ids by making use of layer modifiers and Event listeners.
    * Note this also recreates all managed id entities ids as well

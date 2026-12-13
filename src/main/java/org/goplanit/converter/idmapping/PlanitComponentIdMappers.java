@@ -3,6 +3,7 @@ package org.goplanit.converter.idmapping;
 import org.goplanit.utils.exceptions.PlanItRunTimeException;
 import org.goplanit.utils.id.IdMapperType;
 
+/** All id mappers of the PLANit components in one container */
 public class PlanitComponentIdMappers {
 
   /** id mappers for network entities */
@@ -94,26 +95,56 @@ public class PlanitComponentIdMappers {
     }
   }
 
+  /**
+   * Get the id mappers for network entities
+   *
+   * @return id mappers
+   */
   public NetworkIdMapper getNetworkIdMappers() {
     return networkIdMappers;
   }
 
+  /**
+   * Get the id mappers for zoning entities
+   *
+   * @return id mappers
+   */
   public ZoningIdMapper getZoningIdMappers() {
     return zoningIdMappers;
   }
 
+  /**
+   * Get the id mappers for service network entities
+   *
+   * @return id mappers
+   */
   public ServiceNetworkIdMapper getServiceNetworkIdMapper() {
     return serviceNetworkIdMapper;
   }
 
+  /**
+   * Get the id mappers for routed services entities
+   *
+   * @return id mappers
+   */
   public RoutedServicesIdMapper getRoutedServicesIdMapper() {
     return routedServicesIdMapper;
   }
 
+  /**
+   * Get the id mappers for demands entities
+   *
+   * @return id mappers
+   */
   public DemandsIdMapper getDemandsIdMapper() {
     return demandsIdMapper;
   }
 
+  /**
+   * Get the id mappers for discrete demands entities
+   *
+   * @return id mappers
+   */
   public DiscreteDemandsIdMapper getDiscreteDemandsIdMapper() {
     return discreteDemandsIdMapper;
   }
@@ -127,6 +158,11 @@ public class PlanitComponentIdMappers {
     return networkPricingIdMapper;
   }
 
+  /**
+   * Get the id mappers for virtual network entities
+   *
+   * @return id mappers
+   */
   public VirtualNetworkIdMapper getVirtualNetworkIdMapper() {
     return virtualNetworkIdMapper;
   }

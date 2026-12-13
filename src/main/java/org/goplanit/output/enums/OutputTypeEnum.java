@@ -9,5 +9,10 @@ package org.goplanit.output.enums;
  */
 public interface OutputTypeEnum {
 
+  /**
+   * Access the string label
+   *
+   * @return label
+   */
   public String value();
 }

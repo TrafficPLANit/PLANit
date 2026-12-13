@@ -11,5 +11,12 @@ import org.goplanit.utils.graph.directed.EdgeSegment;
  */
 public interface TurnFlowAccessor {
 
+  /**
+   * Turn flow from the given entry segment to the given exit segment
+   *
+   * @param from entry segment of the turn
+   * @param to exit segment of the turn
+   * @return turn flow
+   */
   public double getTurnFlow(EdgeSegment from, EdgeSegment to);
 }

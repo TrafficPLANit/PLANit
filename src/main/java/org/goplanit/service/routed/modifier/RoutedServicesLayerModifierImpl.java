@@ -38,6 +38,7 @@ public class RoutedServicesLayerModifierImpl extends EventProducerImpl implement
 
   /** whether what is changed is stated as it happens */
   private boolean logModifications = LoggableModifier.DEFAULT_LOG_MODIFICATIONS;
+  /** routed services layer to modify */
   protected final RoutedServicesLayerImpl routedServicesLayer;
 
   /**

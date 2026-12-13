@@ -20,6 +20,7 @@ import java.util.logging.Logger;
  */
 public interface PhysicalCost<LS extends LinkSegment> extends Cost<LS> {
 
+  /** logger to use */
   static final Logger LOGGER = Logger.getLogger(PhysicalCost.class.getCanonicalName());
 
   /** short-hand for configuring physical cost with BPR function instance */

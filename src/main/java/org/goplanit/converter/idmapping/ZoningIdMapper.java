@@ -10,6 +10,7 @@ import org.goplanit.zoning.Zoning;
 
 import java.util.function.Function;
 
+/** All zoning id mappers in a convenience class */
 public class ZoningIdMapper extends PlanitComponentIdMapper{
 
   /**

@@ -886,6 +886,17 @@ public class PasFlowShiftConjugateDestinationBasedExecutor
     updateOriginalEntrySegmentSplittingRate(originalEntrySegment, networkExitSegmentSplittingRates, networkLoading);
   }
 
+  /**
+   * Compute the derivative of travel time towards flow of a single link segment or connectoid segment, using the
+   * physical or virtual cost depending on its type
+   *
+   * @param theMode to use
+   * @param physicalCost to use for a link segment
+   * @param virtualCost to use for a connectoid segment
+   * @param originalEntrySegment to compute the derivative for
+   * @param unCongested when true compute for the uncongested branch, otherwise the congested branch
+   * @return dTravelTime/dFlow, 0 when the segment type is not supported
+   */
   protected static double computeRegularDTravelTimeDFlowSingleLink(
       final Mode theMode,
       final AbstractPhysicalCost physicalCost,

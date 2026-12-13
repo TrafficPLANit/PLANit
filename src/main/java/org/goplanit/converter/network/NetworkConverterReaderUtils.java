@@ -15,6 +15,11 @@ import java.util.TreeMap;
  */
 public class NetworkConverterReaderUtils {
 
+  /** Default constructor */
+  public NetworkConverterReaderUtils() {
+  }
+
+  /** default capacity per lane in pcu per hour */
   public static final double DEFAULT_LANE_CAPACITY_PCUH = MacroscopicConstants.CAPACITY_2000_PCU_HOUR_LANE;
 
   /** Create an estimate for the number of lanes given a certain capacity using

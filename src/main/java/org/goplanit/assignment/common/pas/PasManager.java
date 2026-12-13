@@ -282,6 +282,7 @@ public class PasManager<V extends DirectedVertex, ES extends EdgeSegment> {
    *
    * @param <Vs> type of vertex on bush
    * @param <ESs> type of edge segment on bush
+   * @param <Ee> type of edge on bush
    * @param pasHighCostAlternative  PAS high cost alternative to check for a bush
    * @param bush the accepted flow found on the bush traversing the high cost PAS and reaching the end
    *             vertex (including final alpha) of the PAS
@@ -310,6 +311,7 @@ public class PasManager<V extends DirectedVertex, ES extends EdgeSegment> {
    * @return true when flow is present, false otherwise
    * @param <Vs> type of vertex
    * @param <ESs> type of segment
+   * @param <Ee> type of edge on bush
    */
   public static <Vs extends DirectedVertex,Ee extends DirectedEdge,ESs extends EdgeSegment> boolean hasZeroFlow(
           ESs[] alternative, RootedBush<Vs,Ee,ESs> bush, double[] nlFlowAcceptanceFactors) {
@@ -323,6 +325,7 @@ public class PasManager<V extends DirectedVertex, ES extends EdgeSegment> {
    *
    * @param <Vs> type of vertex on bush
    * @param <ESs> type of edge segment on bush
+   * @param <Ee> type of edge on bush
    * @param pas                   to use
    * @param bush            to use
    * @param nlFlowAcceptanceFactors to use
@@ -350,6 +353,7 @@ public class PasManager<V extends DirectedVertex, ES extends EdgeSegment> {
    *
    * @param <Vs> type of vertex on bush
    * @param <ESs> type of edge segment on bush
+   * @param <Ee> type of edge on bush
    * @param pasHighCostAlternative  to use
    * @param highCostAlternativeCost to use
    * @param lowCostAlternativeCost to use
@@ -662,6 +666,11 @@ public class PasManager<V extends DirectedVertex, ES extends EdgeSegment> {
     return activePassByVertex.get(referenceVertex);
   }
 
+  /**
+   * All active PASs by their reference vertex
+   *
+   * @return unmodifiable map of active PASs by reference vertex
+   */
   public Map<V, Collection<Pas<V,ES>>> getActivePass() {
     return Collections.unmodifiableMap(activePassByVertex);
   }
@@ -920,14 +929,25 @@ public class PasManager<V extends DirectedVertex, ES extends EdgeSegment> {
 
   /* GETTERS - SETTERS */
 
+  /**
+   * Whether detailed logging is enabled
+   *
+   * @return true when enabled, false otherwise
+   */
   public boolean isDetailedLogging() {
     return detailedLogging;
   }
 
+  /**
+   * Set whether detailed logging is enabled
+   *
+   * @param detailedLogging when true enabled, otherwise disabled
+   */
   public void setDetailedLogging(boolean detailedLogging) {
     this.detailedLogging = detailedLogging;
   }
 
+  /** Remove all active and inactive PASs */
   public void reset() {
     this.inactivePassByVertex.clear();
     this.activePassByVertex.clear();

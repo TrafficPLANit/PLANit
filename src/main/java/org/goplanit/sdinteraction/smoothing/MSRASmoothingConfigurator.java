@@ -72,6 +72,11 @@ public class MSRASmoothingConfigurator extends SmoothingConfigurator<MSRASmoothi
     return (Boolean) getFirstParameterOfDelayedMethodCall(SET_ACTIVATE_LAMBDA);
   }
 
+  /**
+   * Set the lambda flag
+   *
+   * @param activateLambda flag
+   */
   public void setActivateLambda(Boolean activateLambda) {
     registerDelayedMethodCall(SET_ACTIVATE_LAMBDA, activateLambda);
   }

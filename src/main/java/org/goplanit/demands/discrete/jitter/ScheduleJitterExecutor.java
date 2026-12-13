@@ -66,6 +66,10 @@ import java.util.logging.Logger;
  */
 public class ScheduleJitterExecutor {
 
+  /** Default constructor */
+  public ScheduleJitterExecutor() {
+  }
+
   /** logger to use */
   private static final Logger LOGGER = Logger.getLogger(ScheduleJitterExecutor.class.getCanonicalName());
 

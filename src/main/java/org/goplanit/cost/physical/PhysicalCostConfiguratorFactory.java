@@ -11,6 +11,10 @@ import org.goplanit.utils.exceptions.PlanItRunTimeException;
  */
 public class PhysicalCostConfiguratorFactory {
 
+  /** Default constructor */
+  public PhysicalCostConfiguratorFactory() {
+  }
+
   /**
    * Create a configurator for given physical cost type
    * 

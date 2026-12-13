@@ -171,6 +171,12 @@ public class QuadraticLinearFundamentalDiagramComponent extends FundamentalDiagr
     return forceConcaveFreeFlowBranch;
   }
 
+  /**
+   * Set flag to indicate if we force a concave free flow in case critical speed is defined or inferred to be
+   * greater or equal than the free speed
+   *
+   * @param forceConcaveFreeFlowBranch flag
+   */
   public void setForceConcaveFreeFlowBranch(boolean forceConcaveFreeFlowBranch) {
     this.forceConcaveFreeFlowBranch = forceConcaveFreeFlowBranch;
   }
@@ -184,6 +190,12 @@ public class QuadraticLinearFundamentalDiagramComponent extends FundamentalDiagr
     return criticalSpeedFactor;
   }
 
+  /**
+   * Set factor to apply to the free speed to obtain critical speed in case
+   * {@link #forceConcaveFreeFlowBranch} is set
+   *
+   * @param criticalSpeedFactor factor
+   */
   public void setCriticalSpeedFactor(double criticalSpeedFactor) {
     this.criticalSpeedFactor = criticalSpeedFactor;
   }
