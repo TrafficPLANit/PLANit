@@ -1,7 +1,9 @@
 package org.goplanit.converter.idmapping;
 
 import org.goplanit.utils.exceptions.PlanItRunTimeException;
+import org.goplanit.utils.id.IdMapperType;
 
+/** All id mappers of the PLANit components in one container */
 public class PlanitComponentIdMappers {
 
   /** id mappers for network entities */
@@ -19,8 +21,14 @@ public class PlanitComponentIdMappers {
   /** id mappers for routed services entities */
   private RoutedServicesIdMapper routedServicesIdMapper;
 
-  /** id mappers for routed services entities */
-  private DemandsIdMapper demandsIdMapperIdMapper;
+  /** id mappers for demands entities */
+  private DemandsIdMapper demandsIdMapper;
+
+  /** id mappers for discrete demands entities */
+  private DiscreteDemandsIdMapper discreteDemandsIdMapper;
+
+  /** id mappers for network pricing entities */
+  private NetworkPricingIdMapper networkPricingIdMapper;
 
   /**
    * Constructor
@@ -39,7 +47,11 @@ public class PlanitComponentIdMappers {
     }else if(componentIdMapper instanceof  ZoningIdMapper){
       zoningIdMappers = (ZoningIdMapper)componentIdMapper;
     }else if(componentIdMapper instanceof  DemandsIdMapper){
-      demandsIdMapperIdMapper = (DemandsIdMapper)componentIdMapper;
+      demandsIdMapper = (DemandsIdMapper)componentIdMapper;
+    }else if(componentIdMapper instanceof  DiscreteDemandsIdMapper){
+      discreteDemandsIdMapper = (DiscreteDemandsIdMapper)componentIdMapper;
+    }else if(componentIdMapper instanceof NetworkPricingIdMapper){
+      networkPricingIdMapper = (NetworkPricingIdMapper)componentIdMapper;
     }else if(componentIdMapper instanceof  ServiceNetworkIdMapper){
       serviceNetworkIdMapper = (ServiceNetworkIdMapper)componentIdMapper;
     }else if(componentIdMapper instanceof  RoutedServicesIdMapper){
@@ -69,34 +81,88 @@ public class PlanitComponentIdMappers {
     if(routedServicesIdMapper == null) {
       routedServicesIdMapper = new RoutedServicesIdMapper(idMapperType);
     }
-    if(demandsIdMapperIdMapper == null) {
-      demandsIdMapperIdMapper = new DemandsIdMapper(idMapperType);
+    if(demandsIdMapper == null) {
+      demandsIdMapper = new DemandsIdMapper(idMapperType);
+    }
+    if(discreteDemandsIdMapper == null) {
+      discreteDemandsIdMapper = new DiscreteDemandsIdMapper(idMapperType);
+    }
+    if(networkPricingIdMapper == null) {
+      networkPricingIdMapper = new NetworkPricingIdMapper(idMapperType);
     }
     if(virtualNetworkIdMapper == null) {
       virtualNetworkIdMapper = new VirtualNetworkIdMapper(idMapperType);
     }
   }
 
+  /**
+   * Get the id mappers for network entities
+   *
+   * @return id mappers
+   */
   public NetworkIdMapper getNetworkIdMappers() {
     return networkIdMappers;
   }
 
+  /**
+   * Get the id mappers for zoning entities
+   *
+   * @return id mappers
+   */
   public ZoningIdMapper getZoningIdMappers() {
     return zoningIdMappers;
   }
 
+  /**
+   * Get the id mappers for service network entities
+   *
+   * @return id mappers
+   */
   public ServiceNetworkIdMapper getServiceNetworkIdMapper() {
     return serviceNetworkIdMapper;
   }
 
+  /**
+   * Get the id mappers for routed services entities
+   *
+   * @return id mappers
+   */
   public RoutedServicesIdMapper getRoutedServicesIdMapper() {
     return routedServicesIdMapper;
   }
 
-  public DemandsIdMapper getDemandsIdMapperIdMapper() {
-    return demandsIdMapperIdMapper;
+  /**
+   * Get the id mappers for demands entities
+   *
+   * @return id mappers
+   */
+  public DemandsIdMapper getDemandsIdMapper() {
+    return demandsIdMapper;
   }
 
+  /**
+   * Get the id mappers for discrete demands entities
+   *
+   * @return id mappers
+   */
+  public DiscreteDemandsIdMapper getDiscreteDemandsIdMapper() {
+    return discreteDemandsIdMapper;
+  }
+
+  /**
+   * Get the id mappers for network pricing entities
+   *
+   * @return id mappers
+   */
+  public NetworkPricingIdMapper getNetworkPricingIdMapper() {
+    return networkPricingIdMapper;
+  }
+
+  /**
+   * Get the id mappers for virtual network entities
+   *
+   * @return id mappers
+   */
   public VirtualNetworkIdMapper getVirtualNetworkIdMapper() {
     return virtualNetworkIdMapper;
   }

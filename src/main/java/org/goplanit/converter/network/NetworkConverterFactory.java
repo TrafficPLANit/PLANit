@@ -8,6 +8,10 @@ package org.goplanit.converter.network;
  */
 public class NetworkConverterFactory {
 
+  /** Default constructor */
+  public NetworkConverterFactory() {
+  }
+
   /**
    * Create the network converter
    * 

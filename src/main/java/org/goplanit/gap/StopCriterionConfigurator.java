@@ -11,8 +11,10 @@ import org.goplanit.utils.exceptions.PlanItException;
  */
 public class StopCriterionConfigurator extends Configurator<StopCriterion> {
 
+  /** method name for setting the maximum number of iterations on the stop criterion */
   public static final String SET_MAX_ITERATIONS = "setMaxIterations";
 
+  /** method name for setting the epsilon on the stop criterion */
   public static final String SET_EPSILON = "setEpsilon";
 
   /**
@@ -33,7 +35,7 @@ public class StopCriterionConfigurator extends Configurator<StopCriterion> {
    * @param stopCriterion the instance to configure
    */
   @Override
-  public void configure(StopCriterion stopCriterion) throws PlanItException {
+  public void configure(StopCriterion stopCriterion) {
     super.configure((StopCriterion) stopCriterion);
   }
 

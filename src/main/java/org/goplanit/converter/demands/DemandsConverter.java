@@ -1,5 +1,7 @@
 package org.goplanit.converter.demands;
 
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.logging.Logger;
 
 import org.goplanit.converter.Converter;
@@ -9,7 +11,7 @@ import org.goplanit.demands.Demands;
 import org.goplanit.utils.exceptions.PlanItException;
 
 /**
- * Network converter class able to convert demands from one type to another
+ * Demands converter class able to convert demands from one type to another
  * 
  * @author markr
  *
@@ -22,24 +24,17 @@ public class DemandsConverter extends Converter<Demands> {
 
   /**
    * {@inheritDoc}
-   *
-   * make sure the demands have access to the reference zoning by taking it from the reader and placing it on the writer
-   * (if not already available)
+   * <p>
+   * The writer is given the zoning the reader read the demands onto when it holds none, as that zoning is only there
+   * once the demands are read, see {@link #autoSetReferenceComponentsWhenMissing(Supplier, Supplier, Consumer)}
+   * </p>
    *
    * @param demands demands to write
-   * @throws PlanItException thrown when error
    */
   @Override
-  protected void write(Demands demands) throws PlanItException {
-    var reader = getReader();
-    var writer = getWriter();
-
-    if(writer.getReferenceZoning() == null) {
-      /* in case the zoning is not present, because it is not available before the reading of demands has been completed
-       * the converter will populate it on the writer, so the user does not need to (and is not able to) */
-      writer.setReferenceZoning(reader.getReferenceZoning());
-    }
-
+  protected void write(Demands demands) {
+    autoSetReferenceComponentsWhenMissing(
+        getReader()::getReferenceZoning, getWriter()::getReferenceZoning, getWriter()::setReferenceZoning);
     super.write(demands);
   }
 

@@ -2,11 +2,54 @@
 
 PlanIt Releases
 
-This project contains core code which is used by all the interface projects.
+This project contains core code which is used by all the other PLANit modules/repositories (except PLANitUtils/XML).
+
+## 0.5.0
+
+**Enhancements**
+
+[GENERAL] Add support for conjugate network representations
+#102 Add support for fixed step size smoothing implementation
+#105 Add K-shortest path algorithm
+#107 Add support for custom implementation for method of self regulating averages a(MSRA) as a smoothing approach
+#108 Allow to normalise the scale parameter for additive based logit models (MNL/bounded MNL)
+#110 Support attaching geometries to outputs so we can more easily visualise in GIS software
+#111 Add support for odMulti-path outputs (as default) rather than only a single path per origin-destination
+#122,#123 Add support for SIMULATION output (per time period/iteration) such as gaps and computation times for easy post simulation analysis
+#124 Add support for relative scaling factor to cost/distance for additive logit models
+#125 Add support for quadratic linear fundamental diagram
+#130 Node model - Tampere - Add option to compute flow acceptance factors by turn including when turn has zero flow
+#135 Add option to persist various link ids in addition to link segment ids for link out formatter
+#85 [EXPERIMENTAL] sLTM - Destination-based conjugate-bush assignment prototype
+#103 [EXPERIMENTAL] sLTM - Add a path-based gap function
+#120 [EXPERIMENTAL] sLTM - Movement-based path implementation
+#127 [EXPERIMENTAL] sLTM - Further bush-based quadratic-linear fundamental-diagram support
+#133 [EXPERIMENTAL] sLTM - Persist PAS state for conjugate and non-conjugate bush implementations
+#99 [EXPERIMENTAL] sLTM - Supporting stochastic path choice without fixed path set in sLTM
+#100 [EXPERIMENTAL] sLTM - Add support for Weibitt for path choice
+#101 [EXPERIMENTAL] sLTM - Add option to let user configure scale parameter of logit models via settings
+#104 [EXPERIMENTAL] sLTM - Add support for route filtering as component of SUE path choice
+#106 [EXPERIMENTAL] sLTM - Add support for bounded (MNL) choice model
+#109 [EXPERIMENTAL] sLTM - Support path and OD output (adapters) for sLTM
+#114 [EXPERIMENTAL] sLTM - Support inflow and outflow as general link properties for output
+#115 [EXPERIMENTAL] sLTM - Support initial costs on sLTM
+#116 [EXPERIMENTAL] sLTM - Add support for non-linear free flow branch FDs for path based sLTM
+#117 [EXPERIMENTAL] sLTM - Let user configure Path Generator on sLTM settings for path based runs
+#118 [EXPERIMENTAL] sLTM - Make network loading gap epsilon configurable for sLTM
+#121 [EXPERIMENTAL] sLTM - Make it configurable to what sLTM network loading solution scheme we use at the start
+#126 [EXPERIMENTAL] sLTM - Add support for concave free flow branch FDs
+#131 [EXPERIMENTAL] sLTM - Support Bush (link) level outputs
+#132 [EXPERIMENTAL] sLTM - Support computation of dcost/dflow in sLTM to take turn level acceptance factors into account
+
+**Bug fixes**
+
+#113 Internal ids are not recreated nor reset consistently when same traffic assignment instance is rerun, this is fixed
+#136 QL fundamental diagram dSpeedDFlow not calculated correctly, this has been fixed
+#143 Removing an edge segment through the network layer modifier now automatically removes banned turns that reference it
 
 ## 0.4.0
 
-**enhancements**
+**Enhancements**
 
 * #95 updated to JUnit 5
 * #93 replace clone() methods with shallowClone() and deepClone() and avoid Cloneable interface
@@ -21,7 +64,7 @@ This project contains core code which is used by all the interface projects.
 * #80 log all settings of all traffic assignment components if requested (Default should be true)
 * #49 Centroids should not longer be a vertex in the network.
 
-**bug fixes**
+**Bug fixes**
 
 * #92 Cannot copy reference of factories in ManagedIdEntities implementations in copy constructor
 * #73 Breaking edges on directed graphs no longer correctly updates the edge segments

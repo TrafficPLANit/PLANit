@@ -8,6 +8,10 @@ package org.goplanit.converter.service;
  */
 public class ServiceNetworkConverterFactory {
 
+  /** Default constructor */
+  public ServiceNetworkConverterFactory() {
+  }
+
   /**
    * Create the service network converter
    * 
