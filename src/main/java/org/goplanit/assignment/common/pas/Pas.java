@@ -57,6 +57,7 @@ public class Pas<V extends DirectedVertex, ES extends EdgeSegment>
   /** registered origin bushes */
   private final Set<RootedBush<V,?,ES>> registeredBushes;
 
+  /** unique id of this PAS */
   public long pasId;
 
   /** track status of PAS which determines how it is used */
@@ -329,6 +330,13 @@ public class Pas<V extends DirectedVertex, ES extends EdgeSegment>
     return anyMatch(es -> es.equals(linkSegment), lowCost);
   }
 
+  /**
+   * Update costs of both alternatives without updating the adjustment factor, see
+   * {@link #updateCost(double[], boolean)}
+   *
+   * @param edgeSegmentCosts to use
+   * @return true when updated costs caused a switch in what is the high and low cost path
+   */
   public boolean updateCost(final double[] edgeSegmentCosts) {
     return updateCost(edgeSegmentCosts, false);
   }
@@ -403,6 +411,11 @@ public class Pas<V extends DirectedVertex, ES extends EdgeSegment>
   }
 
 
+  /**
+   * Status of this PAS which determines how it is used
+   *
+   * @return status
+   */
   public PasStatus getStatus(){
     return this.pasStatus;
   }
@@ -638,10 +651,20 @@ public class Pas<V extends DirectedVertex, ES extends EdgeSegment>
     return false;
   }
 
+  /**
+   * Factor to adjust the proposed flow shift of this PAS with
+   *
+   * @return adjustment factor
+   */
   public double getProposedPasFlowShiftAdjustmentFactor(){
     return proposedPasFlowShiftAdjustmentFactor;
   }
 
+  /**
+   * Sum of the lengths of the edge segments on both alternatives
+   *
+   * @return total length in km
+   */
   public double sumLengthAlternatives() {
     return
         Stream.concat(

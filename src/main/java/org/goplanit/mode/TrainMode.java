@@ -26,17 +26,17 @@ import org.goplanit.utils.mode.VehicularModeType;
  */
 public class TrainMode extends PredefinedModeImpl {
 
-  /* default max speed value for train mode */
+  /** default max speed value for train mode */
   public static final double DEFAULT_MAX_SPEED_KMH = 140;
 
-  /* default pcu value for train mode */
+  /** default pcu value for train mode */
   public static final double DEFAULT_PCU = 10;
 
-  /* default physical features of train (VEHICLE, MOTORISED, RAIL) */
+  /** default physical features of train (VEHICLE, MOTORISED, RAIL) */
   public static final PhysicalModeFeatures TRAIN_PHYSICAL_FEATURES =
       new PhysicalModeFeaturesImpl(VehicularModeType.VEHICLE, MotorisationModeType.MOTORISED, TrackModeType.RAIL);
 
-  /* default usability features of train (PUBLIC) */
+  /** default usability features of train (PUBLIC) */
   public static final UsabilityModeFeatures TRAIN_USABLITY_FEATURES =
       new UsabilityModeFeaturesImpl(UseOfModeType.PUBLIC, PredefinedModeType.TRAIN.getDriverType());
 

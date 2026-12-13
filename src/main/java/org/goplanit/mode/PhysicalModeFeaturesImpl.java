@@ -61,6 +61,8 @@ public class PhysicalModeFeaturesImpl implements PhysicalModeFeatures {
   }
 
   /**
+   * Constructor
+   *
    * @param vehicularType    to use
    * @param motorisationType to use
    * @param trackType        to use

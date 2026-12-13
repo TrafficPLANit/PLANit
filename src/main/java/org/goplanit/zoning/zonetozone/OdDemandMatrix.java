@@ -35,6 +35,11 @@ public class OdDemandMatrix extends ZoneToZonePrimitiveMatrix<Double> implements
    */
   public class OdDemandMatrixIterator extends ZoneToZonePrimitiveMatrixIterator<Double> {
 
+    /**
+     * Constructor
+     *
+     * @param OdDemandMatrix to iterate over
+     */
     public OdDemandMatrixIterator(final OdDemandMatrix OdDemandMatrix) {
       super(OdDemandMatrix.matrixContainer, (OdZones) OdDemandMatrix.getZones());
     }

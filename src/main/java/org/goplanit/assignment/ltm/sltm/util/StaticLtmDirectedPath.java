@@ -8,8 +8,18 @@ import org.goplanit.utils.path.ManagedDirectedPath;
  */
 public interface StaticLtmDirectedPath extends ManagedDirectedPath {
 
+  /**
+   * Set the path choice probability of this path
+   *
+   * @param probability to set
+   */
   public abstract void setPathChoiceProbability(double probability);
 
+  /**
+   * Path choice probability of this path
+   *
+   * @return probability
+   */
   public abstract double getPathChoiceProbability();
 
   /**

@@ -1193,6 +1193,11 @@ public class StaticLtmConjugateBushStrategy extends StaticLtmBushStrategyBase<
     return (StaticLtmLoadingBushConjugate) super.getLoading();
   }
 
+  /**
+   * Mapping from compiled turn index to conjugate edge segment
+   *
+   * @return compiled turn to conjugate segment mapping
+   */
   public CompiledRelationMapping<ConjugateEdgeSegment> getTurn2ConjugateSegmentCompiledIndex() {
     return turn2ConjugateSegmentCompiledIndex;
   }
@@ -1241,6 +1246,11 @@ public class StaticLtmConjugateBushStrategy extends StaticLtmBushStrategyBase<
     return conjugateSegmentCosts;
   }
 
+  /**
+   * Placeholder to remove zero flow bush segments that are not protected, currently does nothing
+   *
+   * @param conjLinkSegmentCosts conjugate link segment costs to use
+   */
   public void removeAllButProtectedZeroFlowBushSegments(double[] conjLinkSegmentCosts){
 
     //todo: placeholder in case we need it

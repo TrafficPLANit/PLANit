@@ -30,6 +30,10 @@ import org.goplanit.utils.settings.annotations.NoSettingsKey;
  */
 public abstract class IntermodalWriterSettings implements ConverterWriterSettings, YamlWriteSettingsSupport {
 
+  /** Default constructor */
+  public IntermodalWriterSettings() {
+  }
+
   /**
    * The settings of every writer held, in the order they are reset and logged
    *

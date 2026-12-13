@@ -86,6 +86,13 @@ public abstract class StaticLtmAssignmentStrategy {
   private final Map<Zone, CentroidVertex> zone2DestinationVertexMapping;
 
 
+  /**
+   * Log the link segments and connectoid segments with a flow acceptance factor below one, with their inflow,
+   * outflow, flow acceptance factor and cost
+   *
+   * @param costs costs by segment id
+   * @param theMode to use
+   */
   protected  void logCongestedSegmentInfo(double[] costs, Mode theMode) {
     List<String> idList = new ArrayList<>();
     List<Quadruple<Double, Double, Double,Double>> alphaCostInOutflowList = new ArrayList<>();
@@ -604,14 +611,29 @@ public abstract class StaticLtmAssignmentStrategy {
     return getTrafficAssignmentComponent(Smoothing.class);
   }
 
+  /**
+   * Physical cost component of the assignment
+   *
+   * @return physical cost
+   */
   public AbstractPhysicalCost getPhysicalCost(){
     return getTrafficAssignmentComponent(AbstractPhysicalCost.class);
   }
 
+  /**
+   * Virtual cost component of the assignment
+   *
+   * @return virtual cost
+   */
   public AbstractVirtualCost getVirtualCost(){
     return getTrafficAssignmentComponent(AbstractVirtualCost.class);
   }
 
+  /**
+   * Gap function component of the assignment
+   *
+   * @return gap function
+   */
   public GapFunction getGapFunction(){
     return getTrafficAssignmentComponent(GapFunction.class);
   }

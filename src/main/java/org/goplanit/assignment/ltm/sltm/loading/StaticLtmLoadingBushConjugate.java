@@ -91,9 +91,15 @@ public class StaticLtmLoadingBushConjugate extends StaticLtmLoadingBushBase<Conj
     this.compiledTurnToConjugateSegmentMapping = compiledTurnToConjugateSegmentMapping;
   }
 
-  // special version of network splitting rate loading update where we limit ourselves to propagating PAS flows instead
-  // of full bush loading - used in route choice update to get a better estimate of route choice impact for internal
-  // iterations
+  /**
+   * Special version of network splitting rate loading update where we limit ourselves to propagating PAS flows
+   * instead of full bush loading - used in route choice update to get a better estimate of route choice impact for
+   * internal iterations
+   *
+   * @param theMode to use
+   * @param passToPropagate PASs to propagate flows for
+   * @param pasTouchedSegments segments on the PASs to update splitting rates for
+   */
   public void stepOneSplittingRatesUpdateNotBushButPasBased(
       Mode theMode,
       TreeSet<Pas<ConjugateDirectedVertex, ConjugateEdgeSegment>> passToPropagate,

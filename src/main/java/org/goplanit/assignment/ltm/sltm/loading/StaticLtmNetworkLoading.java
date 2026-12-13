@@ -878,6 +878,12 @@ public abstract class StaticLtmNetworkLoading {
      * entry link -> SEE NOTE IN PAPER ON TRACKING PREVIOUS SPLITTING RATES PER TYPE OF UPDATE*/    
   }
 
+  /**
+   * Perform step two of the network loading for all tracked nodes, see
+   * {@link #stepTwoInflowSendingFlowUpdate(Mode, TreeSet)}
+   *
+   * @param mode to use
+   */
   public void stepTwoInflowSendingFlowUpdate(Mode mode) {
     stepTwoInflowSendingFlowUpdate(mode, getSplittingRateData().getTrackedNodes());
   }
@@ -986,6 +992,12 @@ public abstract class StaticLtmNetworkLoading {
      * entry link  -> SEE NOTE IN PAPER ON TRACKING PREVIOUS SPLITTING RATES PER TYPE OF UPDATE*/    
   }
 
+  /**
+   * Perform step four of the network loading for all tracked nodes, see
+   * {@link #stepFourOutflowAndReceivingFlowUpdate(Mode, TreeSet)}
+   *
+   * @param mode to use
+   */
   public void stepFourOutflowAndReceivingFlowUpdate(Mode mode) {
     stepFourOutflowAndReceivingFlowUpdate(mode, getSplittingRateData().getTrackedNodes());
   }

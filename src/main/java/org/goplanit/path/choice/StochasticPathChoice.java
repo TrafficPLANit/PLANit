@@ -148,10 +148,20 @@ public class StochasticPathChoice extends PathChoice {
     this.pathFilters = pathFilters;
   }
 
+  /**
+   * Set the threshold to apply when deciding whether to keep or remove paths considered in path choice
+   *
+   * @param removePathPobabilityThreshold value between 0 and 1
+   */
   public void setRemovePathPobabilityThreshold(double removePathPobabilityThreshold){
     this.removePathPobabilityThreshold =  removePathPobabilityThreshold;
   }
 
+  /**
+   * Threshold to apply when deciding whether to keep or remove paths considered in path choice
+   *
+   * @return threshold
+   */
   public double getRemovePathPobabilityThreshold(){
     return removePathPobabilityThreshold;
   }

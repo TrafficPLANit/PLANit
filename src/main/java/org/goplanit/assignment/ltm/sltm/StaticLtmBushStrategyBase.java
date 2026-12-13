@@ -37,6 +37,7 @@ import java.util.logging.Logger;
  * @param <ES> type of segment
  * @param <V> type of vertex
  * @param <B> type of bush
+ * @param <E> type of edge
  */
 public abstract class
 StaticLtmBushStrategyBase<V extends DirectedVertex, E extends DirectedEdge, ES extends EdgeSegment, B extends RootedBush<V, E, ES>>
@@ -45,6 +46,7 @@ StaticLtmBushStrategyBase<V extends DirectedVertex, E extends DirectedEdge, ES e
   /** logger to use */
   private static final Logger LOGGER = Logger.getLogger(StaticLtmBushStrategyBase.class.getCanonicalName());
 
+  /** smallest global network gap found so far, used in the stop check of bush-based outer iterations */
   public double minNetworkGapAsThreshold = 1;
 
   /**
@@ -116,6 +118,13 @@ StaticLtmBushStrategyBase<V extends DirectedVertex, E extends DirectedEdge, ES e
     return numRemovedPASs;
   }
 
+  /**
+   * Compute the gap of each PAS from the sending flows on its two alternatives
+   *
+   * @param pass to compute gaps for
+   * @param nlConsistentFlowAcceptanceFactors network loading consistent flow acceptance factors to use
+   * @return gap by PAS
+   */
   public Map<Pas<V,ES>, Double> computePasGaps(Collection<Pas<V,ES>> pass,
                                                double[] nlConsistentFlowAcceptanceFactors){
     Map<Pas<V,ES>, Double> pasGaps = new HashMap<>();
@@ -130,6 +139,12 @@ StaticLtmBushStrategyBase<V extends DirectedVertex, E extends DirectedEdge, ES e
     return pasGaps;
   }
 
+  /**
+   * Comparator that orders PASs by their gap, from high to low
+   *
+   * @param pasGaps gap by PAS
+   * @return comparator
+   */
   public Comparator<Pas<V,ES>> getPasGapComparator(Map<Pas<V,ES>, Double> pasGaps){
     Comparator<Pas<V,ES>> PAS_GAP_COMPARATOR = (p1, p2) -> {
       double p1Gap = pasGaps.get(p1);
@@ -225,6 +240,12 @@ StaticLtmBushStrategyBase<V extends DirectedVertex, E extends DirectedEdge, ES e
     return bushes;
   }
 
+  /**
+   * Whether the destination of the bush is tracked for logging
+   *
+   * @param bush to check
+   * @return true when tracked, false otherwise
+   */
   protected boolean isDestinationTrackedForLogging(B bush) {
     return getSettings().hasTrackOdsForLogging() &&
         getSettings().isTrackDestinationForLogging((OdZone) bush.getRootZoneVertex().getParent().getParentZone());
@@ -304,7 +325,7 @@ StaticLtmBushStrategyBase<V extends DirectedVertex, E extends DirectedEdge, ES e
       B bush, Zoning zoning, OdDemands odDemands, ShortestPathGeneralised shortestTreeAlgorithm);
 
   /**
-   * {@inheritDoc}
+   * Create the executor that conducts the flow shift of the given PAS
    *
    * @param pas      to create flow shift executor for
    * @param settings to use

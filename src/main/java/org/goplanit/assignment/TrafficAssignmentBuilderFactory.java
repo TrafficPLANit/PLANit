@@ -17,6 +17,10 @@ import org.goplanit.utils.id.IdGroupingToken;
  */
 public class TrafficAssignmentBuilderFactory {
 
+  /** Default constructor */
+  public TrafficAssignmentBuilderFactory() {
+  }
+
   /**
    * Create a builder for given assignment type. currently supports the following types:
    * <ul>

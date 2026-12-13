@@ -237,18 +237,38 @@ public class StaticLtmSettings {
     return new StaticLtmSettings(this);
   }
 
+  /**
+   * Whether storage constraints (spillback) are disabled
+   *
+   * @return true when disabled, false otherwise, null when not set
+   */
   public Boolean isDisableStorageConstraints() {
     return disableStorageConstraints;
   }
 
+  /**
+   * Set whether storage constraints (spillback) are disabled
+   *
+   * @param disableStorageConstraints when true disabled
+   */
   public void setDisableStorageConstraints(Boolean disableStorageConstraints) {
     this.disableStorageConstraints = disableStorageConstraints;
   }
 
+  /**
+   * Whether detailed logging is enabled
+   *
+   * @return true when enabled, false otherwise, null when not set
+   */
   public Boolean isDetailedLogging() {
     return detailedLogging;
   }
 
+  /**
+   * Set whether detailed logging is enabled
+   *
+   * @param detailedLogging when true enabled
+   */
   public void setDetailedLogging(Boolean detailedLogging) {
     this.detailedLogging = detailedLogging;
   }
@@ -362,46 +382,105 @@ public class StaticLtmSettings {
     return this.pasProcessingAscendingOrder;
   }
 
+  /**
+   * Whether the sLTM type is bush based, i.e., not path based
+   *
+   * @return true when bush based, false otherwise
+   */
   public Boolean isBushBased() {
     return this.sLtmType != StaticLtmType.PATH_BASED;
   }
 
+  /**
+   * Set the type of sLTM assignment, bush or path based
+   *
+   * @param type to use
+   */
   public void setSltmType(StaticLtmType type) {
     this.sLtmType = type;
   }
   
+  /**
+   * Type of sLTM assignment, bush or path based
+   *
+   * @return type
+   */
   public StaticLtmType getSltmType() {
     return this.sLtmType;
   }
 
+  /**
+   * Gap epsilon used to identify network loading convergence on flow acceptance factors
+   *
+   * @return gap epsilon
+   */
   public Double getNetworkLoadingFlowAcceptanceGapEpsilon() {
     return networkLoadingFlowAcceptanceGapEpsilon;
   }
 
+  /**
+   * Set the gap epsilon used to identify network loading convergence on flow acceptance factors
+   *
+   * @param networkLoadingFlowAcceptanceGapEpsilon to use
+   */
   public void setNetworkLoadingFlowAcceptanceGapEpsilon(Double networkLoadingFlowAcceptanceGapEpsilon) {
     this.networkLoadingFlowAcceptanceGapEpsilon = networkLoadingFlowAcceptanceGapEpsilon;
   }
 
+  /**
+   * Network loading gap epsilon on sending flows, only relevant when using the extended iterative schedule of
+   * sLTM
+   *
+   * @return gap epsilon
+   */
   public Double getNetworkLoadingSendingFlowGapEpsilon() {
     return networkLoadingSendingFlowGapEpsilon;
   }
 
+  /**
+   * Set the network loading gap epsilon on sending flows, only relevant when using the extended iterative
+   * schedule of sLTM
+   *
+   * @param networkLoadingSendingFlowGapEpsilon to use
+   */
   public void setNetworkLoadingSendingFlowGapEpsilon(Double networkLoadingSendingFlowGapEpsilon) {
     this.networkLoadingSendingFlowGapEpsilon = networkLoadingSendingFlowGapEpsilon;
   }
 
+  /**
+   * Network loading gap epsilon on receiving flows, only relevant when using the extended iterative schedule of
+   * sLTM
+   *
+   * @return gap epsilon
+   */
   public Double getNetworkLoadingReceivingFlowGapEpsilon() {
     return networkLoadingReceivingFlowGapEpsilon;
   }
 
+  /**
+   * Set the network loading gap epsilon on receiving flows, only relevant when using the extended iterative
+   * schedule of sLTM
+   *
+   * @param networkLoadingReceivingFlowGapEpsilon to use
+   */
   public void setNetworkLoadingReceivingFlowGapEpsilon(Double networkLoadingReceivingFlowGapEpsilon) {
     this.networkLoadingReceivingFlowGapEpsilon = networkLoadingReceivingFlowGapEpsilon;
   }
 
+  /**
+   * Minimum number of network loading iterations to apply regardless of gap
+   *
+   * @return minimum iterations
+   */
   public Integer getNetworkLoadingMinIterations() {
     return networkLoadingMinIterations;
   }
 
+  /**
+   * Set the minimum number of network loading iterations to apply regardless of gap
+   *
+   * @param networkLoadingMinIterations to use
+   */
   public void setNetworkLoadingMinIterations(Integer networkLoadingMinIterations) {
     this.networkLoadingMinIterations = networkLoadingMinIterations;
   }

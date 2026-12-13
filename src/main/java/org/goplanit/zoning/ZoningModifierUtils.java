@@ -7,6 +7,10 @@ import org.goplanit.zoning.modifier.event.handler.SyncXmlIdToIdZoningEntitiesHan
  */
 public class ZoningModifierUtils {
 
+  /** Default constructor */
+  public ZoningModifierUtils() {
+  }
+
   /**
    * Convenience method to sync XMLids to Ids by making use of modifiers and Event listeners.
    * Note this also recreates all managed id entities ids as well. Does not cover the virtual network

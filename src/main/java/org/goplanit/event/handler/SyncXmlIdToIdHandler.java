@@ -41,6 +41,11 @@ public abstract class SyncXmlIdToIdHandler implements
     entity.setXmlId(String.valueOf(entity.getId()));
   }
 
+  /**
+   * Check the event is of a supported event type, log a warning if not
+   *
+   * @param event to check
+   */
   protected void onEvent(Event event){
     if (Arrays.stream(eventTypes).noneMatch(et -> et.equals(event.getType()))) {
       LOGGER.warning(String.format("%s does not support event type %s",

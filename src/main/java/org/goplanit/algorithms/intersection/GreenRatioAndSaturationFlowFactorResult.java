@@ -22,6 +22,10 @@ import org.goplanit.utils.network.layer.macroscopic.intersection.IntersectionSeg
  */
 public class GreenRatioAndSaturationFlowFactorResult {
 
+  /** Create an empty result */
+  public GreenRatioAndSaturationFlowFactorResult() {
+  }
+
   /** approaches given a computed green ratio, with the value, in the order computed */
   private final Map<IntersectionSegment, Double> computedGreenRatios = new LinkedHashMap<>();
 

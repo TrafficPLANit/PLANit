@@ -11,6 +11,10 @@ import org.goplanit.utils.exceptions.PlanItRunTimeException;
  */
 public class VirtualCostConfiguratorFactory {
 
+  /** Default constructor */
+  public VirtualCostConfiguratorFactory() {
+  }
+
   /**
    * Create a configurator for given virtual cost type
    * 

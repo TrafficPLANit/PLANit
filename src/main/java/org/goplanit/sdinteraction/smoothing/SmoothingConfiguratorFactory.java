@@ -11,6 +11,10 @@ import org.goplanit.utils.exceptions.PlanItRunTimeException;
  */
 public class SmoothingConfiguratorFactory {
 
+  /** Default constructor */
+  public SmoothingConfiguratorFactory() {
+  }
+
   /**
    * Create a configurator for given smoothing type
    * 

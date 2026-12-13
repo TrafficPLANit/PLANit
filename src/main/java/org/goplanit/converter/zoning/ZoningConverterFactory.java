@@ -8,6 +8,10 @@ package org.goplanit.converter.zoning;
  */
 public class ZoningConverterFactory {
 
+  /** Default constructor */
+  public ZoningConverterFactory() {
+  }
+
   /**
    * Create the zoning converter
    * 

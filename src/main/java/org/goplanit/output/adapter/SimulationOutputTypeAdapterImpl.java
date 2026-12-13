@@ -19,6 +19,11 @@ import java.util.Optional;
 public abstract class SimulationOutputTypeAdapterImpl extends OutputTypeAdapterImpl
     implements SimulationOutputTypeAdapter {
 
+  /**
+   * Value given for an output that is not available
+   *
+   * @return optional holding N/A
+   */
   protected Optional<?> getUnavailableOutputType() {
     // stub implementation so unsupporting deriving assignments won't crash when activated
     return Optional.of("N/A");

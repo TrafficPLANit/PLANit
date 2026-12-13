@@ -42,6 +42,8 @@ public class StopCriterion {
   }
 
   /**
+   * Copy constructor
+   *
    * @param other to copy
    * @param deepCopy when true, create a deep copy, shallow copy otherwise
    */

@@ -12,6 +12,10 @@ import org.goplanit.utils.exceptions.PlanItRunTimeException;
  */
 public class NodeModelConfiguratorFactory {
 
+  /** Default constructor */
+  public NodeModelConfiguratorFactory() {
+  }
+
   /**
    * Create a configurator for given node model type
    * 

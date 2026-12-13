@@ -20,7 +20,15 @@ import java.util.Map;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.function.Consumer;
 
+/**
+ * Utilities for the transport model network, such as counting and indexing its vertices and edge segments
+ * across all layers
+ */
 public class TransportModelNetworkUtils {
+
+  /** Default constructor */
+  public TransportModelNetworkUtils() {
+  }
 
   /**
    * Returns the total number of edge segments available in this traffic assignment by combining the

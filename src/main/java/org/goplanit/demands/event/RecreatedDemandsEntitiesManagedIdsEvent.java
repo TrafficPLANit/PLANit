@@ -26,6 +26,11 @@ public class RecreatedDemandsEntitiesManagedIdsEvent extends EventImpl implement
     super(EVENT_TYPE, source, new Object[] {managedIdEntities});
   }
 
+  /**
+   * The managed id entities that have been recreated
+   *
+   * @return recreated managed id entities
+   */
   public ManagedIdEntities<? extends ManagedId> getManagedIdEntities(){
     return (ManagedIdEntities<? extends ManagedId>) getContent()[0];
   }

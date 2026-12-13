@@ -58,7 +58,9 @@ public class SteadyStateTravelTimeCost extends AbstractPhysicalCost implements L
    * todo: should be supported by mode eventually, in case there is a need to have separate FDs per mode */
   private FundamentalDiagram[] linkSegmentFundamentalDiagrams = null;
 
+  /** number of times exceeding capacity has been logged so far */
   public static LongAdder logExceedCapacityCounter = new LongAdder();
+  /** maximum number of times exceeding capacity is logged */
   private final int maxLogExceedCapacityCount = 1000;
 
   /**

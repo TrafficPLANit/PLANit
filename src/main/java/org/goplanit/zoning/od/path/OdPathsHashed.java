@@ -25,6 +25,11 @@ public class OdPathsHashed<T extends ManagedDirectedPath> extends ZoneToZoneHash
   public static class OdPathsHashedIterator<U extends ManagedDirectedPath> extends ZoneToZoneHashedIterator<U>
       implements OdPathIterator<U> {
 
+    /**
+     * Constructor
+     *
+     * @param container to iterate over
+     */
     public OdPathsHashedIterator(OdPathsHashed<U> container) {
       super(container, container.zones);
     }

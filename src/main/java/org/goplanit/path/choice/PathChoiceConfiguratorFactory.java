@@ -11,6 +11,10 @@ import org.goplanit.utils.exceptions.PlanItRunTimeException;
  */
 public class PathChoiceConfiguratorFactory {
 
+  /** Default constructor */
+  public PathChoiceConfiguratorFactory() {
+  }
+
   /**
    * Create a configurator for given path choicetype
    * 

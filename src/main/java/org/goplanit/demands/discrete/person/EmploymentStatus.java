@@ -5,8 +5,10 @@ package org.goplanit.demands.discrete.person;
  */
 public enum EmploymentStatus {
 
+  /** working full time */
   FULL_TIME,
 
+  /** working part time */
   PART_TIME,
 
   /** not working, which includes children */

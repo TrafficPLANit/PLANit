@@ -74,6 +74,11 @@ public class InflowOutflowData extends LinkSegmentData {
     resetOutflows();
   }
 
+  /**
+   * Limit the tracked outflows to the capacity of each link segment
+   *
+   * @param linkSegments to use
+   */
   public void limitOutflowsToCapacity(MacroscopicLinkSegments linkSegments) {
     limitFlowsToCapacity(getOutflows(), linkSegments);
   }

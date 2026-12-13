@@ -150,10 +150,20 @@ public class NetworkTurnFlowUpdateData extends NetworkFlowUpdateData {
     return this.acceptedTurnFlows;
   }
 
+  /**
+   * Splitting rate data to use
+   *
+   * @return splitting rate data
+   */
   public NetworkLoadingSplittingRateData getNlSplittingRateData() {
     return nlSplittingRateData;
   }
 
+  /**
+   * Whether all (used) node turn flows are tracked
+   *
+   * @return true when tracked, false otherwise
+   */
   public boolean isTrackAllNodeTurnFlows() {
     return trackAllNodeTurnFlows;
   }

@@ -254,10 +254,20 @@ public class NormBasedGapFunction extends GapFunction {
     return keyValueMap;
   }
 
+  /**
+   * Which norm we are taking, e.g. 1,2,p
+   *
+   * @return norm
+   */
   public int getNorm() {
     return norm;
   }
 
+  /**
+   * Set which norm we are taking, ignored while computing a gap
+   *
+   * @param norm to use
+   */
   public void setNorm(int norm) {
     if (measuredValue > 0) {
       LOGGER.warning("IGNORED: Not allowed to change the norm while computing a gap, reset() first");
@@ -266,10 +276,20 @@ public class NormBasedGapFunction extends GapFunction {
     this.norm = norm;
   }
 
+  /**
+   * Whether the result is averaged
+   *
+   * @return true when averaged, false otherwise
+   */
   public boolean isAveraged() {
     return averaged;
   }
 
+  /**
+   * Set whether the result is averaged, ignored while computing a gap
+   *
+   * @param averaged when true averaged
+   */
   public void setAveraged(boolean averaged) {
     if (measuredValue > 0) {
       LOGGER.warning("IGNORED: Not allowed to change the averaging scheme while computing a gap, reset() first");

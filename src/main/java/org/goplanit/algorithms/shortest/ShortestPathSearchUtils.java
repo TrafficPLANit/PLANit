@@ -26,6 +26,10 @@ import org.goplanit.utils.graph.directed.EdgeSegment;
  */
 public final class ShortestPathSearchUtils {
 
+  /** Default constructor */
+  public ShortestPathSearchUtils() {
+  }
+
   /** logger to use */
   private static final Logger LOGGER = Logger.getLogger(ShortestPathSearchUtils.class.getCanonicalName());
 

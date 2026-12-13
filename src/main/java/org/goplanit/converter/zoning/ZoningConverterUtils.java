@@ -47,6 +47,10 @@ import javax.annotation.Nullable;
  */
 public class ZoningConverterUtils {
 
+  /** Default constructor */
+  public ZoningConverterUtils() {
+  }
+
   /** an end node within this distance of a stop's ideal stop point is reused rather than breaking the link, see
    * {@link #findVehicleStopConnectoidLocationForWaitingAreaOnLinkSegment} */
   public static final double DEFAULT_MAX_END_NODE_TO_IDEAL_STOP_POINT_METERS = 10;
@@ -429,8 +433,28 @@ public class ZoningConverterUtils {
     return Pair.of(closestLink,entriesRemoved);
   }
 
-  // Same as node based version, only now we do not know yet which node is our reference node, so we
-  // consider both as options
+  /**
+   * Find the access link segments for a waiting area on the given access link. Same as the node based version
+   * {@link #findAccessEntryLinkSegmentsForWaitingArea(String, Geometry, MacroscopicLink, String, Node, Mode, String,
+   * boolean, Function, Function, PlanitJtsCrsUtils)}, only now we do not know yet which node is our reference node,
+   * so we consider both as options
+   *
+   * @param waitingAreaSourceId these link segments pertain to
+   * @param waitingAreaGeometry these link segments pertain to
+   * @param accessLink that is nominated
+   * @param accessLinkSourceId source id of the access link used, this will be matched against the overwritten access
+   *                           link source id (if provided)
+   * @param accessMode eligible access mode
+   * @param countryName we are considering from which we will extract whether it is a left or right hand drive country
+   * @param mustAvoidCrossingTraffic flag indicating if cross traffic should be avoided for the access link segments
+   *                                 that are deemed eligible
+   * @param getOverwrittenAccessLinkSourceIdForWaitingAreaSourceId mapping from waiting area source id to nominated
+   *                                                               access link source id, may be null
+   * @param getOverwrittenWaitingAreaSourceId function that provides the overwritten waiting area source id for a
+   *                                          given access node, may be null
+   * @param geoUtils to use
+   * @return found link segments of both nodes that are deemed valid given the constraints
+   */
   public static Collection<? extends LinkSegment> findAccessLinkSegmentsForWaitingArea(
       String waitingAreaSourceId,
       Geometry waitingAreaGeometry,

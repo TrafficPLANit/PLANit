@@ -9,6 +9,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
+/**
+ * Base class of the id mappers of a PLANit component, holding a function per entity class that gives the id
+ * to use for an entity, based on the chosen id mapping type
+ */
 public class PlanitComponentIdMapper {
 
   private final IdMapperType type;
@@ -24,6 +28,13 @@ public class PlanitComponentIdMapper {
     mappings.put(key, value);
   }
 
+  /**
+   * Get the id mapping function for an entity class
+   *
+   * @param <T> type of entity
+   * @param key entity class
+   * @return id mapping function
+   */
   protected <T extends ExternalIdAble> Function<T, String> get(Class<T> key){
     return (Function<T, String>) mappings.get(key);
   }

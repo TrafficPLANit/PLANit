@@ -34,11 +34,21 @@ public class PasGroup<V extends DirectedVertex, ES extends EdgeSegment> {
    */
   private final TreeSet<Pas<V,ES>> pass;
 
+  /**
+   * Constructor
+   *
+   * @param bootStrapPas first PAS of the group
+   */
   public PasGroup(final Pas<V,ES> bootStrapPas){
     pass = new TreeSet<>();
     pass.add(bootStrapPas);
   }
 
+  /**
+   * All PASs in the group
+   *
+   * @return PASs in the group
+   */
   public TreeSet<Pas<V,ES>> getPass(){
     return pass;
   }

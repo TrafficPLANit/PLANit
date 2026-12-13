@@ -36,6 +36,8 @@ import org.locationtech.jts.geom.LineString;
  *
  * @author markr
  *
+ * @param <V> type of vertex
+ * @param <E> type of edge
  */
 public class GraphModifierImpl<V extends Vertex, E extends Edge>
     extends EventProducerImpl implements GraphModifier<V, E> {

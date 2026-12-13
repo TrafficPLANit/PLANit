@@ -43,20 +43,28 @@ public class TrafficAssignmentConfigurator<T extends TrafficAssignment> extends 
   @SuppressWarnings("unused")
   private static final Logger LOGGER = Logger.getLogger(TrafficAssignmentConfigurator.class.getCanonicalName());
 
+  /** method name for setting the output manager on the traffic assignment */
   protected static final String SET_OUTPUT_MANAGER = "setOutputManager";
 
+  /** method name for setting the gap function on the traffic assignment */
   protected static final String SET_GAP_FUNCTION = "setGapFunction";
 
+  /** method name for setting the virtual cost on the traffic assignment */
   protected static final String SET_VIRTUAL_COST = "setVirtualCost";
 
+  /** method name for setting the physical cost on the traffic assignment */
   protected static final String SET_PHYSICAL_COST = "setPhysicalCost";
 
+  /** method name for setting the initial link segment cost on the traffic assignment */
   protected static final String SET_INITIAL_LINK_SEGMENT_COST = "setInitialLinkSegmentCost";
 
+  /** method name for setting the infrastructure network on the traffic assignment */
   protected static final String SET_INFRASTRUCTURE_NETWORK = "setInfrastructureNetwork";
 
+  /** method name for setting the zoning on the traffic assignment */
   protected static final String SET_ZONING = "setZoning";
 
+  /** method name for setting the demands on the traffic assignment */
   protected static final String SET_DEMANDS = "setDemands";
 
   /** flag indicating if settings are to be logged upon building the component or not */

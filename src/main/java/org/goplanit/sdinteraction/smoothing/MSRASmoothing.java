@@ -25,6 +25,7 @@ public class MSRASmoothing extends IterationBasedSmoothing {
   /** logger to use */
   private static Logger LOGGER = Logger.getLogger(MSRASmoothing.class.getCanonicalName());
 
+  /** iteration of the last step size update, to make sure the step size is updated only once per iteration */
   private int failSafeLastIterationUpdate = 0;
 
   /** track to see if badIteration flag has been updated. If not done every iteration issue warning as it is likely
@@ -40,6 +41,7 @@ public class MSRASmoothing extends IterationBasedSmoothing {
    *  if set to 0.9, a previous value of 0.85 and a current value of 1 have worsened by more than 0.9 (0.85/1), so it is
    *  a bad iteration. With 0.95 and 1 it is worse than before, but not below the threshold, so not a bad iteration */
   private double badIterationThreshold = 1;
+  /** flag indicating if the last iteration is to be considered a bad iteration */
   private boolean badIteration = false;
 
   /** dampen impact of beta on stepsize over iterations using a iteration depending lambda power function */
@@ -230,38 +232,79 @@ public class MSRASmoothing extends IterationBasedSmoothing {
     return badIteration;
   }
 
+  /**
+   * Set the kappa step, applied after a bad iteration
+   *
+   * @param kappaStep the kappa step
+   */
   public void setKappaStep(double kappaStep) {
     this.kappaStep = kappaStep;
   }
 
+  /**
+   * Kappa step, applied after a bad iteration
+   *
+   * @return the kappa step
+   */
   public double getKappaStep() {
     return kappaStep;
   }
 
+  /**
+   * Gamma step, applied after a good iteration
+   *
+   * @return the gamma step
+   */
   public double getGammaStep() {
     return gammaStep;
   }
 
+  /**
+   * Set the gamma step, applied after a good iteration
+   *
+   * @param gammaStep the gamma step
+   */
   public void setGammaStep(double gammaStep) {
     this.gammaStep = gammaStep;
   }
 
+  /**
+   * Threshold value for deciding whether an iteration is bad or not
+   *
+   * @return threshold
+   */
   public double getBadIterationThreshold() {
     return badIterationThreshold;
   }
 
+  /**
+   * Set the threshold value for deciding whether an iteration is bad or not
+   *
+   * @param badIterationThreshold threshold
+   */
   public void setBadIterationThreshold(double badIterationThreshold) {
     this.badIterationThreshold = badIterationThreshold;
   }
 
+  /**
+   * Whether the lambda power function dampening the impact of beta on the step size is active
+   *
+   * @return true when active, false otherwise
+   */
   public boolean isActivateLambda() {
     return activateLambda;
   }
 
+  /**
+   * Set whether the lambda power function dampening the impact of beta on the step size is active
+   *
+   * @param activateLambda when true active
+   */
   public void setActivateLambda(boolean activateLambda) {
     this.activateLambda = activateLambda;
   }
 
+  /** Log the current step size */
   public void logStepSize() {
     LOGGER.info(String.format("*************** STEPSIZE: %.4f *******************", stepSize));
   }

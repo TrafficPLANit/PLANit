@@ -45,6 +45,7 @@ import java.util.Map;
  */
 public class SteadyStateConnectoidTravelTimeCost extends AbstractVirtualCost implements LinkInflowOutflowAccessor {
 
+  /** fixed connectoid cost used as the hypo critical cost */
   private FixedConnectoidTravelTimeCost hypoCriticalCost;
 
   /** accessee to use to obtain inflow and outflows to derive costs for */

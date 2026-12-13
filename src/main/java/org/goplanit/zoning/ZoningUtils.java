@@ -25,6 +25,10 @@ import org.goplanit.utils.zoning.connectoid.ZoneConnectoidType;
  */
 public class ZoningUtils {
 
+  /** Default constructor */
+  public ZoningUtils() {
+  }
+
   /**
    * Inject access/egress connections between the transfer zones of a zoning and the physical network, for example so
    * pedestrians can reach a rail platform or ferry terminal from the road network.

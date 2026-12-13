@@ -426,157 +426,299 @@ public class StaticLtm extends LtmAssignment implements LinkInflowOutflowAccesse
 
   // CONFIGURATOR GETTERS/SETTERS
 
-  // pass on to settings
+  /**
+   * Whether link storage constraints are disabled, passed on to the settings
+   *
+   * @return true when disabled, false otherwise
+   */
   public boolean isDisableLinkStorageConstraints() {
     return settings.isDisableStorageConstraints();
   }
 
-  // pass on to settings
+  /**
+   * Set whether link storage constraints are disabled, passed on to the settings
+   *
+   * @param flag when true disabled, otherwise enabled
+   */
   public void setDisableLinkStorageConstraints(boolean flag) {
     settings.setDisableStorageConstraints(flag);
   }
 
-  // pass on to settings
+  /**
+   * Set whether detailed logging is active, passed on to the settings
+   *
+   * @param flag when true active, otherwise not
+   */
   public void setActivateDetailedLogging(boolean flag) {
     settings.setDetailedLogging(flag);
   }
 
-  // pass on to settings
+  /**
+   * Set the stop check for bush-based outer iterations in between network loadings, passed on to the settings
+   *
+   * @param outerIterationPredicate given the outer iteration and the global network gap, true when to stop
+   */
   public void setBushBasedOuterIterationStopCheck(BiPredicate<Integer,Double> outerIterationPredicate){
     this.settings.setBushBasedOuterIterationStopCheck(outerIterationPredicate);
   }
 
-  // pass on to settings
+  /**
+   * Stop check for bush-based outer iterations in between network loadings, passed on to the settings
+   *
+   * @return stop check
+   */
   public BiPredicate<Integer,Double> getBushBasedOuterIterationStopCheck(){
     return this.settings.getBushBasedOuterIterationStopCheck();
   }
 
-  // pass on to settings
+  /**
+   * Set the smoothing function for bush-based outer iterations in between network loadings, passed on to the
+   * settings
+   *
+   * @param outerIterationSmoothingFunction given the outer iteration, the factor between zero and one to adjust
+   *                                         flow shifts with
+   */
   public void setBushBasedOuterIterationSmoothingFunction(Function<Integer,Double> outerIterationSmoothingFunction){
     this.settings.setBushBasedOuterIterationSmoothingFunction(outerIterationSmoothingFunction);
   }
 
-  // pass on to settings
+  /**
+   * Smoothing function for bush-based outer iterations in between network loadings, passed on to the settings
+   *
+   * @return smoothing function
+   */
   public Function<Integer,Double> getBushBasedOuterIterationSmoothingFunction(){
     return this.settings.getBushBasedOuterIterationSmoothingFunction();
   }
 
-  // pass on to settings
+  /**
+   * Set the stop check for bush-based inner iterations, passed on to the settings
+   *
+   * @param innerIterationPredicate given the inner iteration, the PAS gap and the global gap stop criterion, true
+   *                                when to stop
+   */
   public void setBushBasedInnerIterationStopCheck(TriPredicate<Integer,Double, Double> innerIterationPredicate){
     this.settings.setBushBasedInnerIterationStopCheck(innerIterationPredicate);
   }
 
-  // pass on to settings
+  /**
+   * Stop check for bush-based inner iterations, passed on to the settings
+   *
+   * @return stop check
+   */
   public TriPredicate<Integer,Double, Double> getBushBasedInnerIterationStopCheck(){
     return this.settings.getBushBasedInnerIterationStopCheck();
   }
 
-  // pass on to settings
+  /**
+   * Set the function smoothing the flow shift of a PAS by the PAS importance ordering, passed on to the settings
+   *
+   * @param pasImportanceSmoothingFunction given the index of the PAS and its relative location in the importance
+   *                                       ordering, the factor between zero and one to smooth the flow shift with
+   */
   public void setBushBasedPasImportanceSmoothingFunction(
       BiFunction<Integer,Double, Double> pasImportanceSmoothingFunction){
     this.settings.setBushBasedPasImportanceSmoothingFunction(pasImportanceSmoothingFunction);
   }
 
-  // pass on to settings
+  /**
+   * Function smoothing the flow shift of a PAS by the PAS importance ordering, passed on to the settings
+   *
+   * @return smoothing function
+   */
   public BiFunction<Integer,Double, Double> getBushBasedPasImportanceSmoothingFunction(){
     return this.settings.getBushBasedPasImportanceSmoothingFunction();
   }
 
-  // pass on to settings
+  /**
+   * Set whether PASs are processed in ascending order of importance when conducting flow shifts, passed on to
+   * the settings
+   *
+   * @param ascendingOrder when true ascending, otherwise descending
+   */
   public void setBushBasedPasOrderDirectionAscending(Boolean ascendingOrder){
     this.settings.setBushBasedPasOrderDirectionAscending(ascendingOrder);
   }
 
-  // pass on to settings
+  /**
+   * Whether PASs are processed in ascending order of importance when conducting flow shifts, passed on to the
+   * settings
+   *
+   * @return true when ascending, false when descending
+   */
   public Boolean isBushBasedPasOrderDirectionAscending(){
     return this.settings.isBushBasedPasOrderDirectionAscending();
   }
 
-  // pass on to settings
+  /**
+   * Set the type of sLTM assignment, bush or path based, passed on to the settings
+   *
+   * @param type to use
+   */
   public void setType(StaticLtmType type) {
     settings.setSltmType(type);
   }
 
+  /**
+   * Type of sLTM assignment, bush or path based, passed on to the settings
+   *
+   * @return type
+   */
   public StaticLtmType getType() {
     return settings.getSltmType();
   }
 
-  // pass on to settings
+  /**
+   * Whether detailed logging is active, passed on to the settings
+   *
+   * @return true when active, false otherwise
+   */
   public boolean isActivateDetailedLogging() {
     return settings.isDetailedLogging();
   }
 
-  // pass on to settings
+  /**
+   * Provide OD pair by id to track extended logging for, passed on to the settings
+   *
+   * @param originId origin id
+   * @param destinationId destination id
+   */
   public void addTrackOdForLoggingById(Integer originId, Integer destinationId){
     settings.addTrackOdForLoggingById(originId, destinationId);
   }
 
-  // pass on to settings
+  /**
+   * Provide OD pair by XML id to track extended logging for, passed on to the settings
+   *
+   * @param originId origin XML id
+   * @param destinationId destination XML id
+   */
   public void addTrackOdForLoggingByXmlId(String originId, String destinationId){
     settings.addTrackOdForLoggingByXmlId(originId, destinationId);
   }
 
-  // pass on to settings
+  /**
+   * Provide OD pair by external id to track extended logging for, passed on to the settings
+   *
+   * @param originId origin external id
+   * @param destinationId destination external id
+   */
   public void addTrackOdForLoggingByExternalId(String originId, String destinationId){
     settings.addTrackOdForLoggingByExternalId(originId, destinationId);
   }
 
-  // pass on to settings
+  /**
+   * Set the gap epsilon used to identify network loading convergence on flow acceptance factors, passed on to
+   * the settings
+   *
+   * @param networkLoadingFlowAcceptanceGapEpsilon to use
+   */
   public void setNetworkLoadingFlowAcceptanceGapEpsilon(Double networkLoadingFlowAcceptanceGapEpsilon) {
     this.settings.setNetworkLoadingFlowAcceptanceGapEpsilon(networkLoadingFlowAcceptanceGapEpsilon);
   }
 
-  // pass on to settings
+  /**
+   * Set the network loading gap epsilon on sending flows, only relevant when using the extended iterative
+   * schedule of sLTM, passed on to the settings
+   *
+   * @param networkLoadingSendingFlowGapEpsilon to use
+   */
   public void setNetworkLoadingSendingFlowGapEpsilon(Double networkLoadingSendingFlowGapEpsilon) {
     this.settings.setNetworkLoadingSendingFlowGapEpsilon(networkLoadingSendingFlowGapEpsilon);
   }
 
-  // pass on to settings
+  /**
+   * Set the network loading gap epsilon on receiving flows, only relevant when using the extended iterative
+   * schedule of sLTM, passed on to the settings
+   *
+   * @param networkLoadingReceivingFlowGapEpsilon to use
+   */
   public void setNetworkLoadingReceivingFlowGapEpsilon(Double networkLoadingReceivingFlowGapEpsilon) {
     this.settings.setNetworkLoadingReceivingFlowGapEpsilon(networkLoadingReceivingFlowGapEpsilon);
   }
 
-  // pass on to settings
+  /**
+   * Set the minimum number of network loading iterations to apply regardless of gap, passed on to the settings
+   *
+   * @param networkLoadingMinIterations to use
+   */
   public void setNetworkLoadingMinIterations(Integer networkLoadingMinIterations) {
     this.settings.setNetworkLoadingMinIterations(networkLoadingMinIterations);
   }
 
-  // pass on to setting
+  /**
+   * Initial sLTM loading scheme to start with, passed on to the settings
+   *
+   * @return loading scheme
+   */
   public StaticLtmLoadingScheme getNetworkLoadingInitialScheme() {
     return this.settings.getNetworkLoadingInitialScheme();
   }
 
-  // pass on to setting
+  /**
+   * Set the initial sLTM loading scheme to start with, passed on to the settings
+   *
+   * @param initialSltmLoadingScheme scheme to start with
+   */
   public void setNetworkLoadingInitialScheme(StaticLtmLoadingScheme initialSltmLoadingScheme) {
     this.settings.setNetworkLoadingInitialScheme(initialSltmLoadingScheme);
   }
 
-  // pass on to settings
+  /**
+   * Path based only option. Iteration after which path generation is disabled, passed on to the settings
+   *
+   * @return iteration
+   */
   public Integer getDisablePathGenerationAfterIteration() {
     return this.settings.getDisablePathGenerationAfterIteration();
   }
 
-  // pass on to settings
+  /**
+   * Path based only option. Set the iteration after which path generation is disabled, passed on to the
+   * settings
+   *
+   * @param disablePathGenerationAfterIteration iteration after which path generation is disabled
+   */
   public void setDisablePathGenerationAfterIteration(Integer disablePathGenerationAfterIteration) {
     this.settings.setDisablePathGenerationAfterIteration(disablePathGenerationAfterIteration);
   }
 
-  // pass on to settings
+  /**
+   * Path based only option. Set whether the scaling factor of path choice is made relative to the minimum
+   * cost on each OD, passed on to the settings
+   *
+   * @param flag to set
+   */
   public void setActivateRelativeScalingFactor(Boolean flag){
     this.settings.setActivateRelativeScalingFactor(flag);
   }
 
-  // pass on to settings
+  /**
+   * Path based only option. Whether the scaling factor of path choice is made relative to the minimum cost
+   * on each OD, passed on to the settings
+   *
+   * @return flag set
+   */
   public Boolean isActivateRelativeScalingFactor(){
     return this.settings.isActivateRelativeScalingFactor();
   }
 
-  // pass on to settings
+  /**
+   * Path based only option. Set the iteration after which the relative scaling factor is no longer updated,
+   * passed on to the settings
+   *
+   * @param disableRelativeScalingFactorUpdateAfterIteration iteration after which the update is disabled
+   */
   public void setDisableRelativeScalingFactorUpdateAfterIteration(Integer disableRelativeScalingFactorUpdateAfterIteration){
     this.settings.setDisableRelativeScalingFactorUpdateAfterIteration(disableRelativeScalingFactorUpdateAfterIteration);
   }
 
-  // pass on to settings
+  /**
+   * Path based only option. Iteration after which the relative scaling factor is no longer updated, passed on
+   * to the settings
+   *
+   * @return iteration
+   */
   public Integer getDisableRelativeScalingFactorUpdateAfterIteration(){
     return this.settings.getDisableRelativeScalingFactorUpdateAfterIteration();
   }
