@@ -4,8 +4,8 @@ import org.goplanit.output.enums.OutputType;
 import org.goplanit.utils.exceptions.PlanItRunTimeException;
 import org.goplanit.utils.id.IdGroupingToken;
 import org.goplanit.utils.time.TimePeriod;
+import org.goplanit.utils.misc.FileUtils;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.logging.Logger;
 
@@ -81,9 +81,8 @@ public abstract class FileOutputFormatter extends BaseOutputFormatter {
 
     try {
       Path outputDirPath = Path.of(outputDirectory).toAbsolutePath();
-      if (!Files.isDirectory(outputDirPath)) {
-        Files.createDirectories(outputDirPath);
-      }
+      PlanItRunTimeException.throwIf(!FileUtils.createDirectoryFrom(outputDirPath.toString()),
+          "Unable to create output directory %s", outputDirPath);
 
       String timePeriodStr = "";
       if (timePeriod != null) {
