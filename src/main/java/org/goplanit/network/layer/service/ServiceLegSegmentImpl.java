@@ -156,6 +156,23 @@ public class ServiceLegSegmentImpl extends EdgeSegmentImpl implements ServiceLeg
   public boolean validate() {
     boolean valid = super.validate();
     if (valid && hasPhysicalParentSegments()) {
+      /* each physical link segment must start where the previous one ends, else the service nodes, derived from
+       * the first and last one, are placed at the wrong physical nodes */
+      var physicalSegments = getPhysicalParentSegments();
+      for (int index = 1; index < physicalSegments.size(); ++index) {
+        var previous = physicalSegments.get(index - 1);
+        var current = physicalSegments.get(index);
+        if (!previous.getDownstreamNode().equals(current.getUpstreamNode())) {
+          LOGGER.severe(String.format("Physical link segments of service leg segment %s are not contiguous: link " +
+                  "segment %s ends at node %s, but the next one, %s, starts at node %s",
+              getXmlId(), previous.getXmlId(), previous.getDownstreamNode().getXmlId(), current.getXmlId(),
+              current.getUpstreamNode().getXmlId()));
+          valid = false;
+          break;
+        }
+      }
+    }
+    if (valid && hasPhysicalParentSegments()) {
       if (!(getParent().getServiceNodeA().isMappedToPhysicalParentNode(isDirectionAb() ? getFirstPhysicalLinkSegment().getUpstreamNode() : getLastPhysicalLinkSegment().getDownstreamNode()))) {
         LOGGER.severe(String.format("Service Node A (%s)'s physical node mapping on leg %s does not equate to physical node A (%s) of the first parent link (%s)",
             getParent().getServiceNodeA().getXmlId(), getXmlId(), getFirstPhysicalLinkSegment().getUpstreamNode().getXmlId(), getFirstPhysicalLinkSegment().getXmlId()));

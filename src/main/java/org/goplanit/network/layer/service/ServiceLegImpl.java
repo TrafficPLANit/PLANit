@@ -191,10 +191,11 @@ public class ServiceLegImpl extends DirectedEdgeImpl<ServiceNode, ServiceLegSegm
     boolean valid = super.validate();
     if (valid && hasEdgeSegment()) {
       for(var serviceLegSegment : getLegSegments()) {
-        serviceLegSegment.validate();
+        /* validate every leg segment, so each logs its problem, before combining */
+        valid = serviceLegSegment.validate() && valid;
       }
     }
-    return true;
+    return valid;
   }
 
   /**

@@ -46,6 +46,7 @@ This project contains core code which is used by all the other PLANit modules/re
 #113 Internal ids are not recreated nor reset consistently when same traffic assignment instance is rerun, this is fixed
 #136 QL fundamental diagram dSpeedDFlow not calculated correctly, this has been fixed
 #143 Removing an edge segment through the network layer modifier now automatically removes banned turns that reference it
+[GENERAL] A service leg segment is valid only when its physical link segments are contiguous, each starting where the previous one ends; a service leg is valid only when its leg segments are (it was always valid)
 
 ## 0.4.0
 
