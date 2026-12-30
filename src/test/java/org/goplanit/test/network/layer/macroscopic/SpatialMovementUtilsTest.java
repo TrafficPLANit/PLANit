@@ -250,4 +250,50 @@ public class SpatialMovementUtilsTest extends LayerTestBase {
     assertFalse(SpatialMovementUtils.isBannedForEveryMode(layer, junction, east, true, false));
     assertEquals(Set.of(car, bus), SpatialMovementUtils.findBannedModes(layer, junction, east, true, true));
   }
+
+  /**
+   * The independent movements of a layer are its movements no spatial intersection lists, in the order held: a ban from
+   * 1-5 over nodes 5 and 3 to 3-0 is one, the movements of the junction are not
+   */
+  @Test
+  public void independentMovementsAreThoseNoIntersectionLists() {
+    oneWayRoad(5, 3, 40);
+    oneWayRoad(3, 0, 85);
+    var acrossTwoNodes = layer.getSpatialMovements().getFactory().registerNew(segment(1, 5), segment(3, 0), 0.040);
+
+    assertEquals(List.of(acrossTwoNodes), SpatialMovementUtils.collectIndependentMovements(layer));
+  }
+
+  /**
+   * Banning from 1-5 to 3-0 registers a movement banned for cars, of the length given; banning it again for buses bans
+   * the same movement for both, with no movement registered; banning it for every mode bans it for every mode, and a
+   * later ban for cars leaves that as it is. The movement east has no direct ban, so banning it for buses bans it for
+   * buses and keeps its length
+   */
+  @Test
+  public void banningAMovementRegistersItOnceAndExtendsItsBan() {
+    oneWayRoad(5, 3, 40);
+    oneWayRoad(3, 0, 85);
+    var movements = layer.getSpatialMovements();
+    int before = movements.size();
+
+    var banned = SpatialMovementUtils.banMovementForModes(layer, segment(1, 5), segment(3, 0), 0.040, List.of(car));
+    assertEquals(before + 1, movements.size());
+    assertEquals(0.040, banned.getLengthKm());
+    assertEquals(Set.of(car), banned.getExplicitlyDirectlyBannedModes());
+
+    assertSame(banned, SpatialMovementUtils.banMovementForModes(layer, segment(1, 5), segment(3, 0), 1, List.of(bus)));
+    assertEquals(before + 1, movements.size());
+    assertEquals(Set.of(car, bus), banned.getExplicitlyDirectlyBannedModes());
+
+    SpatialMovementUtils.banMovementForModes(layer, segment(1, 5), segment(3, 0), 1, List.of());
+    SpatialMovementUtils.banMovementForModes(layer, segment(1, 5), segment(3, 0), 1, List.of(car));
+    assertTrue(banned.hasDirectBan());
+    assertTrue(banned.getExplicitlyDirectlyBannedModes().isEmpty());
+
+    assertSame(east, SpatialMovementUtils.banMovementForModes(layer, segment(0, 1), segment(2, 3), 1, List.of(bus)));
+    assertEquals(Set.of(bus), east.getExplicitlyDirectlyBannedModes());
+    assertEquals(0.010, east.getLengthKm());
+    assertEquals(before + 1, movements.size());
+  }
 }

@@ -5,6 +5,7 @@ import org.goplanit.network.layer.macroscopic.AccessGroupPropertiesFactory;
 import org.goplanit.test.LayerTestBase;
 import org.goplanit.utils.geo.PlanitJtsUtils;
 import org.goplanit.utils.id.IdGroupingToken;
+import org.goplanit.utils.mode.Mode;
 import org.goplanit.utils.mode.PredefinedModeType;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegment;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegmentType;
@@ -56,6 +57,8 @@ public class LinkSegmentUtilsTest extends LayerTestBase {
     return segment -> LinkSegmentUtils.findOnlyAdjacent(segment, inTrafficDirection, other -> true);
   }
 
+  private Mode car;
+  private Mode bus;
   private MacroscopicLinkSegmentType carOnly;
   private MacroscopicLinkSegmentType busOnly;
   private MacroscopicLinkSegmentType walkOnly;
@@ -93,8 +96,8 @@ public class LinkSegmentUtilsTest extends LayerTestBase {
   @BeforeEach
   public void setUp() {
     var network = new MacroscopicNetwork(IdGroupingToken.collectGlobalToken());
-    var car = network.getModes().getFactory().registerNew(PredefinedModeType.CAR);
-    var bus = network.getModes().getFactory().registerNew(PredefinedModeType.BUS);
+    car = network.getModes().getFactory().registerNew(PredefinedModeType.CAR);
+    bus = network.getModes().getFactory().registerNew(PredefinedModeType.BUS);
     var pedestrian = network.getModes().getFactory().registerNew(PredefinedModeType.PEDESTRIAN);
 
     layer = network.getTransportLayers().getFactory().registerNew();
@@ -106,6 +109,25 @@ public class LinkSegmentUtilsTest extends LayerTestBase {
     AccessGroupPropertiesFactory.createOnLinkSegmentType(busOnly, 50, List.of(bus));
     walkOnly = layer.getLinkSegmentTypes().getFactory().registerNew("walkOnly", 1800, 180);
     AccessGroupPropertiesFactory.createOnLinkSegmentType(walkOnly, 5, List.of(pedestrian));
+  }
+
+  /**
+   * Along 0-1 for cars and buses and 1-2 for cars only, cars are allowed by all, buses are not; with no segments, every
+   * mode given is
+   */
+  @Test
+  public void modesAllowedByAllAreThoseEverySegmentAllows() {
+    var carAndBus = layer.getLinkSegmentTypes().getFactory().registerNew("carAndBus", 1800, 180);
+    AccessGroupPropertiesFactory.createOnLinkSegmentType(carAndBus, 50, List.of(car, bus));
+    createNodes(3);
+    twoWay(0, 1, carAndBus);
+    twoWay(1, 2, carOnly);
+    var busAndCar = List.of(bus, car);
+
+    assertEquals(List.of(car),
+        LinkSegmentUtils.findModesAllowedByAll(busAndCar, List.of(segment(0, 1), segment(1, 2))));
+    assertEquals(busAndCar, LinkSegmentUtils.findModesAllowedByAll(busAndCar, List.of(segment(0, 1))));
+    assertEquals(busAndCar, LinkSegmentUtils.findModesAllowedByAll(busAndCar, List.of()));
   }
 
   /**

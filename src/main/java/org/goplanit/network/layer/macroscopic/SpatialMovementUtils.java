@@ -1,9 +1,11 @@
 package org.goplanit.network.layer.macroscopic;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -15,14 +17,15 @@ import org.goplanit.algorithms.shortest.ShortestPathBreadthFirstResult;
 import org.goplanit.utils.mode.Mode;
 import org.goplanit.utils.network.layer.MacroscopicNetworkLayer;
 import org.goplanit.utils.network.layer.macroscopic.SpatialMovement;
+import org.goplanit.utils.network.layer.macroscopic.intersection.IntersectionUtils;
 import org.goplanit.utils.network.layer.physical.LinkSegment;
 import org.goplanit.utils.network.layer.macroscopic.intersection.SpatialIntersection;
 
 /**
- * Utilities for the movements of a spatial intersection. A movement records neither the internal segments it passes
- * nor the modes it is banned for implicitly, see {@link SpatialMovement}. These utilities work them out from the
- * network inside the intersection as it is now, so the answers follow every change of internal segments, mode access
- * and banned turns.
+ * Utilities for spatial movements: those of a spatial intersection and the independent ones of a layer. A movement
+ * records neither the internal segments it passes nor the modes it is banned for implicitly, see
+ * {@link SpatialMovement}. These utilities work them out from the network inside the intersection as it is now, so
+ * the answers follow every change of internal segments, mode access and banned turns.
  *
  * @author markr
  */
@@ -252,5 +255,52 @@ public class SpatialMovementUtils {
         .filter(mode -> isBanned(layer, intersection, movement, mode, includeDirectBan, includeImplicitBan))
         .forEach(modes::add);
     return modes;
+  }
+
+  /**
+   * Collect the independent movements of a layer: its movements that no spatial intersection lists, in the order the
+   * layer holds them
+   *
+   * @param layer to collect them of
+   * @return collected independent movements, empty when there are none
+   */
+  public static List<SpatialMovement> collectIndependentMovements(final MacroscopicNetworkLayer layer) {
+    Set<SpatialMovement> ofIntersections = Collections.newSetFromMap(new IdentityHashMap<>());
+    ofIntersections.addAll(IntersectionUtils.collectMovementsOfSpatialIntersections(layer.getIntersections()));
+    return layer.getSpatialMovements().stream()
+        .filter(movement -> !ofIntersections.contains(movement)).collect(Collectors.toList());
+  }
+
+  /**
+   * Ban a movement for the given modes directly. When the layer has a movement from and to these link segments already,
+   * it gains the ban rather than a second one being registered: a movement without a direct ban is banned for the
+   * modes, one banned for every mode stays as it is, and one banned for named modes is banned for these too, or for
+   * every mode when none are given. Otherwise a movement is registered with the given length and banned for the modes
+   *
+   * @param layer to ban the movement on
+   * @param from link segment the movement starts on
+   * @param to link segment the movement ends on
+   * @param lengthKm length of a movement registered, from the end of its from segment to the start of its to segment
+   * @param explicitlyBannedModes the modes to ban; when empty every mode is banned
+   * @return the movement registered or banned
+   */
+  public static SpatialMovement banMovementForModes(final MacroscopicNetworkLayer layer, final LinkSegment from,
+      final LinkSegment to, final double lengthKm, final Collection<Mode> explicitlyBannedModes) {
+    var existing = layer.getSpatialMovements().getBySegment(from).stream()
+        .filter(movement -> movement.getLinkSegmentFrom() == from && movement.getLinkSegmentTo() == to)
+        .findFirst().orElse(null);
+    if (existing == null) {
+      var movement = layer.getSpatialMovements().getFactory().registerNew(from, to, lengthKm);
+      movement.banDirectly(explicitlyBannedModes);
+      return movement;
+    }
+    if (!existing.hasDirectBan() || explicitlyBannedModes.isEmpty()) {
+      existing.banDirectly(explicitlyBannedModes);
+    } else if (!existing.getExplicitlyDirectlyBannedModes().isEmpty()) {
+      var modes = new LinkedHashSet<>(existing.getExplicitlyDirectlyBannedModes());
+      modes.addAll(explicitlyBannedModes);
+      existing.banDirectly(modes);
+    }
+    return existing;
   }
 }
