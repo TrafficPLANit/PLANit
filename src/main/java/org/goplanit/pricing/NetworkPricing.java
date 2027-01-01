@@ -143,8 +143,9 @@ public class NetworkPricing extends PlanitComponent<NetworkPricing> implements S
     double amountInCurrency = startAmountInCurrency * startFactor + kmAmountInCurrency * kmFactor;
 
     double cumulativePrice = Math.min(amountInCurrency, findPriceCapPerUse(scheme, mode));
-    boolean madeFreeByDistanceBands = amountInCurrency == 0 && startAmountInCurrency + kmAmountInCurrency > 0;
-    if (!madeFreeByDistanceBands) {
+    /* the minimum lifts a charged use only: not one charged nothing at this moment, nor one made free by distance
+     * bands (#163) */
+    if (amountInCurrency > 0) {
       cumulativePrice = Math.max(cumulativePrice, pricing.findModesMinimumPrice(mode));
     }
     for (var cap : caps.getByScheme(scheme)) {

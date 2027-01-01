@@ -130,16 +130,23 @@ public class CumulativePriceTest extends NetworkPricingTestBase {
   }
 
   /**
-   * 0.10 per km, a daily distance band up to 20 km with factor 0 and a minimum of 2.00: a use of 3 km after 0 km that
-   * day costs nothing ("Free use under a minimum")
+   * No base price, a peak band from 07:00 to 09:00 of 0.10 per km, a daily distance band up to 20 km with factor 0 and
+   * a minimum of 2.00. A use of 3 km at midday costs nothing, as nothing prices it then (#163); in the peak after 0 km
+   * that day it costs nothing too, made free by the distance band ("Free use under a minimum"); in the peak after 25
+   * km, 0.30 is lifted to 2.00
    */
   @Test
   public void freeUseUnderAMinimum() {
-    var scheme = schemeOnM4(new StartWithPerKmPriceRuleImpl(null, 0.10, List.of()), List.of(),
+    var peak = new PricingTimeBandImpl<StartWithPerKmPriceRule>("peak", List.of(entry(WEEKDAYS, 420, 120)),
+        new StartWithPerKmPriceRuleImpl(null, 0.10, List.of()), List.of());
+    var scheme = schemeOnM4(null, List.of(peak),
         List.of(new PricingDistanceBandImpl(PricingPeriod.DAY, null, 20.0, 0)),
         List.of(new ModesMinimumPriceImpl(2.00, PricedModeInfo.implicitlyPriced())));
 
     assertEquals(0, pricing.computeCumulativePrice(scheme, car, MIDDAY, 0, 3, Map.of()), EPSILON);
+    assertEquals(0, pricing.computeCumulativePrice(scheme, car, at(DayOfWeek.TUESDAY, 8), 0, 3, Map.of()), EPSILON);
+    assertEquals(2.00, pricing.computeCumulativePrice(scheme, car, at(DayOfWeek.TUESDAY, 8), 25, 3, Map.of()),
+        EPSILON);
   }
 
   /**
