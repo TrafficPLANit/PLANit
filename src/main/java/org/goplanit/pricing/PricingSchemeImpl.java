@@ -279,9 +279,18 @@ public abstract class PricingSchemeImpl<P extends PriceRule<P>> extends External
   @Override
   public Problems<PricingProblemKind> findProblems() {
     var problems = new Problems<PricingProblemKind>();
-    ContainerUtils.findEntriesSharedBetween(getSectionsOrNone(), PricingSchemeSection::getLinkSegments).forEach(
-        (linkSegment, owners) -> problems.add(PricingProblemKind.SECTIONS_SHARE_LINK_SEGMENT, "", "", "link segment "
-            + linkSegment.getIdsAsString() + " in sections " + ExternalIdAbleUtils.toIdsAsString(owners)));
+    /* what a section holds is the link segments it lists and those of its types, so compare the link segments the
+     * scheme charges on rather than only those listed */
+    var sections = getSectionsOrNone();
+    if (sections.size() > 1) {
+      streamPricedLinkSegments().distinct().forEach(linkSegment -> {
+        var owners = sections.stream().filter(section -> section.contains(linkSegment)).collect(Collectors.toList());
+        if (owners.size() > 1) {
+          problems.add(PricingProblemKind.SECTIONS_SHARE_LINK_SEGMENT, "", "", "link segment "
+              + linkSegment.getIdsAsString() + " in sections " + ExternalIdAbleUtils.toIdsAsString(owners));
+        }
+      });
+    }
     ContainerUtils.findEntriesSharedBetween(getGatesOrNone(), PricingSchemeGate::getEntryLinkSegments).forEach(
         (linkSegment, owners) -> problems.add(PricingProblemKind.GATES_SHARE_ENTRY_OR_EXIT, "", "", "entry " +
             linkSegment.getIdsAsString() + " of gates " + ExternalIdAbleUtils.toIdsAsString(owners)));

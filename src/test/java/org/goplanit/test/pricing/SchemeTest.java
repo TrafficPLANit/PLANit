@@ -132,7 +132,8 @@ public class SchemeTest extends NetworkPricingTestBase {
 
   /**
    * Two sections of a scheme sharing a link segment refuse it, and the pricing keeps neither section, as each belongs
-   * to its scheme
+   * to its scheme. A section given by type shares the link segments of its type, so it overlaps a section listing one
+   * of them
    */
   @Test
   public void sectionsSharingALinkSegmentAreRefused() {
@@ -140,6 +141,14 @@ public class SchemeTest extends NetworkPricingTestBase {
     var second = pricing.getSections().getFactory().registerNew(List.of(segment(0, 1), segment(1, 2)), List.of());
     var registered = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
         List.of(m4), List.of(first, second), startOf(1.0));
+    assertNull(registered.first());
+    assertTrue(registered.second().has(PricingProblemKind.SECTIONS_SHARE_LINK_SEGMENT));
+    assertTrue(pricing.getSections().isEmpty());
+
+    var byType = pricing.getSections().getFactory().registerNew(List.of(), List.of(motorway));
+    var byLinkSegment = pricing.getSections().getFactory().registerNew(List.of(segment(1, 2)), List.of());
+    registered = pricing.getLocationSchemes().getFactory().registerNew("m4", PricedModeInfo.implicitlyPriced(),
+        List.of(m4), List.of(byType, byLinkSegment), startOf(1.0));
     assertNull(registered.first());
     assertTrue(registered.second().has(PricingProblemKind.SECTIONS_SHARE_LINK_SEGMENT));
     assertTrue(pricing.getSections().isEmpty());
