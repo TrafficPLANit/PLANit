@@ -48,6 +48,7 @@ This project contains core code which is used by all the other PLANit modules/re
 #143 Removing an edge segment through the network layer modifier now automatically removes banned turns that reference it
 [GENERAL] A service leg segment is valid only when its physical link segments are contiguous, each starting where the previous one ends; a service leg is valid only when its leg segments are (it was always valid)
 #163 A pricing scheme's minimum was charged on uses charged nothing at that moment, such as a cordon outside its time band without a base price; it now only lifts charged uses
+#164 Copying a node with input properties, such as OSM tags, threw a NullPointerException; the copy now keeps them
 
 ## 0.4.0
 

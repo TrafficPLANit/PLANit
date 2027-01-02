@@ -76,6 +76,7 @@ public class VertexImpl<E extends Edge> extends GraphEntityImpl implements Verte
 
     setPosition((other.hasPosition() && deepCopy) ? (Point) other.getPosition().copy() : other.getPosition());
     if (other.inputProperties != null && !other.inputProperties.isEmpty()) {
+      this.inputProperties = new HashMap<>();
       if(deepCopy) {
         CloneUtils.deepCloneFromTo(other.inputProperties, this.inputProperties);
       }else{

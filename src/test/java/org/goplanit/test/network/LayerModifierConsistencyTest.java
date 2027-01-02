@@ -195,11 +195,20 @@ public class LayerModifierConsistencyTest extends LayerTestBase {
     assertSame(layer.getLayerModifier(), layer.getLayerModifier());
   }
 
+  /**
+   * A copy of the layer has its own modifier, and its nodes and links keep their input properties, as do shallow and
+   * deep copies of a node (#164)
+   */
   @Test
   public void copyOfLayerModifiesOnlyTheCopy() {
     createNodes(2);
     twoWay(0, 1);
+    layer.getNodes().getFirst().addInputProperty("osm_tags", "highway:traffic_signals");
+    layer.getLinks().getFirst().addInputProperty("osm_tags", "highway:primary");
     var copy = layer.deepClone();
+    assertEquals("highway:traffic_signals", copy.getNodes().getFirst().getInputProperty("osm_tags"));
+    assertEquals("highway:primary", copy.getLinks().getFirst().getInputProperty("osm_tags"));
+    assertEquals("highway:traffic_signals", layer.getNodes().getFirst().shallowClone().getInputProperty("osm_tags"));
 
     assertNotSame(layer.getLayerModifier(), copy.getLayerModifier());
     copy.getLayerModifier().removeEdge(copy.getLinks().getFirst());
